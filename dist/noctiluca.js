@@ -1,7 +1,7 @@
 'use strict'
 // Four Blender membranes, a moving field at three depths, and a distant dust lane.
 // The WebGL pass draws directly into the page. No external runtime or CDN.
-function makeNoctiluca(canvas, reduced, jump) {
+function makeNoctiluca(canvas, reduced) {
  const lane=$('#stardust'), shadow=$('#occult'), print=$('#afterglow')
  const hero=$('#overture'), word=$('#wordmark'), bar=$('#freqBars')
  const cut=()=>reduced.matches
@@ -18,7 +18,7 @@ function makeNoctiluca(canvas, reduced, jump) {
    return 'M'+(i*3+1)+' '+(8-len)+'v'+(2*len)
  }).join('')
  bar.style.setProperty('--wave','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 129 16"><path stroke="white" stroke-width="1.5" d="'+waveform+'"/></svg>')+'")')
- const beacons=Array.from(document.querySelectorAll('#signals .portal'))
+ let route=null
  const vert=`
  precision highp float;
  attribute vec4 point;
@@ -290,7 +290,11 @@ function makeNoctiluca(canvas, reduced, jump) {
    epoch+=(index-epoch)*ease
    impact=Math.max(busy,impact*Math.exp(-dt/310))
    busy*=Math.exp(-dt/55)
-   flight+=(Number(!home)-flight)*(cut()?1:1-Math.exp(-dt/290))
+   if(route!=null){
+     const k=limit(route/.65,0,1)
+     flight=k*k*(3-2*k)
+     epoch=route*2.33
+   }else flight+=(Number(!home)-flight)*(cut()?1:1-Math.exp(-dt/290))
    if(flight>.998&&!home)flight=1
    if(flight<.002&&home)flight=0
    if(points)fade=Math.min(1,fade+(cut()?1:dt/430))
@@ -303,23 +307,18 @@ function makeNoctiluca(canvas, reduced, jump) {
    shadow.style.opacity=1-flight
    print.style.opacity=(1-flight)*(1-fade*(gl?.91:.78))
    print.style.transform='scale('+zoom+') rotate('+(yaw*.17)+'rad)'
-   if(home){
+   if(home&&flight<1){
      const split=impact*(W<600?.25:.5)+flight*1.14
      letters.forEach((el,i)=>{
        const u=i-6
        el.style.transform='translate3d('+(u*split*.47)+'em,'+(Math.sin(i*7.46)*split*.38)+'em,0)'
-     })
-     beacons.forEach((el,i)=>{
-       const offX=Math.round(((i+1)*dx*-4+Math.sin(time*.25+i)*4)*dpr)/dpr
-       const offY=Math.round((Math.cos(i+time*.29)*5-dy*(4+i*3))*dpr)/dpr
-       el.style.transform='translate3d('+offX+'px,'+offY+'px,0)'
      })
    }
    if(!cut())ask()
  }
  function show(on,isHome,at){
    if(on&&!active){flight=Number(!isHome);last=0}
-   active=on;home=isHome;index=at-3
+   active=on;home=isHome;index=at-3;route=null;lane.style.opacity=''
    if(!active){
      cancelAnimationFrame(frame);frame=0;last=0;drag=null;vx=vy=0;return
    }
@@ -342,6 +341,11 @@ function makeNoctiluca(canvas, reduced, jump) {
  hero.addEventListener('pointermove',e=>{
    if(!drag||drag.id!==e.pointerId)return
    const d=drag,deltaX=e.clientX-d.x,deltaY=e.clientY-d.y,elapsed=Math.max(8,e.timeStamp-d.t)
+   if(e.pointerType==='touch'){
+     const x=e.clientX-d.ox,y=e.clientY-d.oy
+     if(!d.axis&&Math.hypot(x,y)>6)d.axis=Math.abs(y)>Math.abs(x)?'y':'x'
+     if(d.axis!=='x')return
+   }
    const a=-deltaX/R*1.8,b=-deltaY/R*1.8
    yaw+=a;pitch+=b;vx=limit(a/elapsed,-.006,.006);vy=limit(b/elapsed,-.006,.006)
    if(!cut())busy=Math.min(1,Math.hypot(vx,vy)*175)
@@ -356,7 +360,7 @@ function makeNoctiluca(canvas, reduced, jump) {
    if(e.timeStamp-d.t>95)vx=vy=0
    const x=d.ox-e.clientX,y=d.oy-e.clientY
    if(Math.hypot(x,y)>8)suppressUntil=performance.now()+260
-   if(e.type==='pointerup'&&e.pointerType!=='mouse'&&y>62&&y>Math.abs(x)*1.4)jump()
+
  }
  hero.onpointerup=hero.onpointercancel=hero.onlostpointercapture=up
  hero.addEventListener('click',e=>{if(e.detail&&performance.now()<suppressUntil){e.preventDefault();e.stopPropagation()}},true)
@@ -365,5 +369,5 @@ function makeNoctiluca(canvas, reduced, jump) {
  document.addEventListener('visibilitychange',()=>{last=0;ask()})
  new MutationObserver(ask).observe($('#quiet'),{attributes:true,attributeFilter:['hidden']})
  reduced.addEventListener('change',()=>{if(cut()){mx=my=vx=vy=busy=impact=0}ask()})
- return {show,seek:i=>{index=i-3;ask()},cancel:()=>{drag=null;vx=vy=0}}
+ return {show,route:p=>{if(route!==p){route=p;ask()}},seek:i=>{index=i-3;ask()},cancel:()=>{drag=null;vx=vy=0}}
 }

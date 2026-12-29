@@ -35,20 +35,6 @@
 }
 .slug small{font:12px/1.45 var(--sans);display:block;color:#bcc5dc;letter-spacing:.13em;margin-top:4px}
 .slug i{position:absolute;left:-12px;top:.49em;width:4px;height:4px;border-radius:100%;background:white;box-shadow:0 0 4px #fff,0 0 12px 2px #c9d7ff}
-.portal{--w:clamp(85px,min(9vw,14dvh),170px);--cd:calc(var(--w)*.47);--shine:.74;font-size:clamp(13px,1.06vw,19px)}
-.portal[data-slot="0"]{--left:19%;--top:17%}
-.portal[data-slot="1"]{--left:8.4%;--top:54%}
-.portal[data-slot="2"]{--left:23.2%;--top:84%}
-.portal[data-slot="3"]{--left:78%;--top:8%}
-.portal[data-slot="4"]{--left:91%;--top:43%}
-.portal[data-slot="5"]{--left:80%;--top:79%}
-.portal .photograph:after{opacity:.79}
-.portal .slug small{display:none}
-.portal .slug{top:108%}
-.portal[data-slot="3"]{font-size:clamp(13px,1vw,18px)}
-.portal .records{left:82%}
-.portal .acetate{opacity:.76}
-.portal .foil b,.portal .foil i{display:none}
 /* Pressed CD. The central hole, indexing rings, pits, and moving highlight share a single transform. */
 .records{position:absolute;z-index:3;top:84%;left:78%;width:var(--cd);height:var(--cd);translate:-50% -50%;pointer-events:none;transition:left .55s var(--glide),top .55s var(--glide)}
 .acetate{
@@ -79,6 +65,9 @@
  transition:opacity .16s,translate .3s var(--glide);pointer-events:none
 }
 .cue time{color:#b0bad7;font:12px var(--mono);display:block}
+.solo .cue{top:77%;padding:5px 10px;max-width:min(255px,28vw);text-wrap:balance}
+.solo .cue time{display:inline-block;margin-left:9px}
+.solo .acetate:nth-child(2) .cue{top:86%}
 .ensemble:is(:hover,:has(:focus-visible),.pinned) .records{top:92%;left:50%}
 .ensemble:is(:hover,:has(:focus-visible),.pinned) .acetate{opacity:1;transform:translate3d(calc(var(--i) * 96%),var(--y),0) rotate(0) scale(1);transition-delay:0s}
 .ensemble:is(:hover,:has(:focus-visible),.pinned) .acetate:nth-child(2){transition-delay:.045s}
@@ -114,7 +103,6 @@ body.flocking #club #cosmos:after{background:linear-gradient(#03040abd 2%,transp
 #milestones button[aria-current=true]:after{content:"";position:absolute;width:23px;aspect-ratio:1;border-radius:50%;border:1px solid #d8e7ffa1}
 #cloud,.plane{position:relative;min-height:0}
 .plane{position:absolute;inset:0;container-type:size}
-.past,.past *{pointer-events:none!important}
 .solo{
  --left:50%;--top:30%;--w:min(38vw,53dvh,760px);--cd:min(10vw,13dvh,180px);
  --shine:1;height:min(35dvh,25vw);z-index:3
@@ -165,11 +153,6 @@ body.flocking #club #cosmos:after{background:linear-gradient(#03040abd 2%,transp
  .solo{--top:29%;height:33dvh}
 }
 @media(min-width:761px) and (max-width:1030px){
- .portal{--w:min(10vw,12dvh)}
- .portal[data-slot="0"]{--left:14%}
- .portal[data-slot="5"]{--left:85%}
- .portal[data-slot="2"]{--left:17%}
- .portal[data-slot="3"]{--left:83%}
  .caption{width:51vw}
  .satellite[data-slot="4"]{--left:88%}
  .satellite[data-slot="1"]{--left:15%}
@@ -178,15 +161,8 @@ body.flocking #club #cosmos:after{background:linear-gradient(#03040abd 2%,transp
 @media(max-width:760px){
  #mast .skyLinks{gap:clamp(10px,3.7vw,24px);left:50%}
  #mast .skyLinks button{font-size:13px;letter-spacing:.01em}
- .portal{--w:min(20vw,11dvh);font-size:12px;--shine:.95}
- .portal[data-slot="0"]{--left:19%;--top:11%}
- .portal[data-slot="1"]{--left:80%;--top:15%}
- .portal[data-slot="2"]{--left:17%;--top:77%}
- .portal[data-slot="3"]{--left:80%;--top:79%;font-size:12px}
- .portal[data-slot="4"],.portal[data-slot="5"]{display:none}
- .portal .records,.satellite .records{display:none}
- .portal:is(:hover,:has(:focus-visible)) .slug,.satellite:is(:hover,:has(:focus-visible)) .slug{translate:-50% 0}
- .portal .slug{top:101%}
+ .satellite .records{display:none}
+ .satellite:is(:hover,:has(:focus-visible)) .slug{translate:-50% 0}
  #journey span{font-size:12px}
  #journey{gap:6px}
  #course button{font-size:12px}
@@ -228,8 +204,6 @@ body.flocking #club #cosmos:after{background:linear-gradient(#03040abd 2%,transp
  .caption p{font-size:14px;line-height:1.44;margin-top:5px}
  .invitation{margin-top:8px}
  .invitation button,.invitation .pull{height:32px;font-size:12px}
- .portal[data-slot="2"]{--top:76%}
- .portal[data-slot="3"]{--top:76%}
  .caption h1{font-size:31px}
 }
 @media(max-width:375px){
@@ -251,30 +225,11 @@ body.flocking #club #cosmos:after{background:linear-gradient(#03040abd 2%,transp
  .flocking #clusters{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;grid-template-rows:37px minmax(460px,1fr) 38px}
  #clusters .caption{top:43%}
  .solo{--top:21%;--w:234px;--cd:70px;height:143px}
- .portal[data-slot="2"],.portal[data-slot="3"]{display:none}
- .portal[data-slot="0"]{--top:26%;--left:13%}
- .portal[data-slot="1"]{--top:63%;--left:88%}
- .portal{--w:10vw}
 }
 @media(prefers-reduced-motion:reduce){
  #clusters *,#signals *{animation:none!important;transition:none!important}
 }
 
-/* The other 24 points are deliberately quiet, until a pointer or focus finds them. */
-.farStar{position:absolute;width:34px;aspect-ratio:1;translate:-50% -50%;display:grid;place-items:center;pointer-events:auto}
-.farStar i{height:var(--mag);aspect-ratio:1;background:#fff;border-radius:50%;box-shadow:0 0 5px 1px #ccdeff,0 0 17px 6px #c1c8ff69;animation:farGlow var(--period) var(--offset) infinite alternate ease-in-out}
-.farStar i:before,.farStar i:after{content:"";position:absolute;width:1px;height:calc(7 * var(--mag));top:50%;left:50%;translate:-50% -50%;background:linear-gradient(transparent,#f0f6ffbf,transparent)}
-.farStar i:after{rotate:90deg;height:calc(5 * var(--mag))}
-@keyframes farGlow{0%,100%{opacity:.36;scale:.72}46%{opacity:.96;scale:1.09}60%{opacity:.63}}
-.farStar span{
- pointer-events:none;position:absolute;top:44%;left:50%;width:min(13vw,157px);translate:-50% -48%;scale:.28;opacity:0;
- font:14px var(--sans);text-shadow:0 0 7px #020313,0 1px 9px #030515;transition:scale .55s var(--glide),opacity .28s
-}
-.farStar img{width:100%;height:98px;display:block;object-fit:cover;mask-image:radial-gradient(ellipse closest-side,black 46%,transparent 99%);filter:grayscale(1)}
-.farStar:is(:hover,:focus-visible){z-index:7}
-.farStar:is(:hover,:focus-visible) span{opacity:1;scale:1;filter:drop-shadow(0 0 7px #03040c)}
-.farStar:is(:hover,:focus-visible) i{visibility:hidden}
-.farStar:nth-child(4n+3) span{translate:-50% -55%}
 .ensemble .print img{filter:grayscale(1) contrast(1.07) brightness(1.34)}
 .ensemble .print{mask-image:radial-gradient(ellipse 56% 55%,#000 40%,#000f 55%,#0005 78%,transparent 90%),linear-gradient(90deg,transparent,black 10% 90%,transparent),linear-gradient(transparent,black 11% 89%,transparent);mask-composite:intersect}
 .ensemble .print:after{background-size:3px 3px;opacity:.67}
@@ -293,23 +248,13 @@ body.flocking #club #cosmos:after{background:linear-gradient(#03040abd 2%,transp
 .ensemble:not(.solo):not(:hover,:has(:focus-visible),.pinned) .acetate{opacity:0;transform:translateX(-25%) scale(.33);pointer-events:none}
 .satellite:not(:hover,:has(:focus-visible),.pinned) .acetate:last-child{opacity:.85;transform:translateX(-2%) rotate(-21deg) scale(.61)}
 .satellite .foil b,.satellite .foil i{display:none}
-.portal[data-slot="0"]{--w:clamp(95px,min(11.5vw,17dvh),202px)}
-.portal[data-slot="1"]{--w:clamp(95px,min(10.5vw,15dvh),178px)}
-.portal[data-slot="3"]{--w:clamp(85px,min(9.4vw,15dvh),163px)}
-.portal[data-slot="4"]{--w:clamp(80px,min(7.8vw,12dvh),144px)}
-.portal .slug{top:105%}
-.portal .slug i{box-shadow:0 0 4px #fff,0 0 13px 2px #bbcdff}
 .solo:not(:hover,:has(:focus-visible),.pinned) .foil b,.solo:not(:hover,:has(:focus-visible),.pinned) .foil i{opacity:0}
 .solo .foil i,.solo .foil b{transition:opacity .45s}
 .solo:not(:hover,:has(:focus-visible),.pinned) .acetate{transform:translate3d(calc(var(--i)*28%),calc(var(--i)*-6%),0) rotate(-11deg) scale(.71)}
 .solo .records{left:80%}
 .solo .photograph:after{pointer-events:none}
 .satellite:not(:hover) .photograph:after{opacity:.47}
-@media(max-width:1050px){
- .farStar{display:none}
-}
 @media(max-width:760px){
- .portal[data-slot]{--w:min(21vw,11.5dvh)}
  .solo .records{left:79%;top:86%}
  .solo:is(:hover,:has(:focus-visible),.pinned) .records{top:84%}
  .ensemble:is([data-id=galaxie],[data-id=mbb]) .print{inset:-11% -5%}
@@ -317,10 +262,6 @@ body.flocking #club #cosmos:after{background:linear-gradient(#03040abd 2%,transp
 }
 @media(hover:none){
  .acetate .cue{display:none}
-}
-@media(max-height:590px){
- .portal[data-slot]{--w:min(16vw,17dvh)}
- .farStar{display:none}
 }
 
 /* Touch and keyboard access to the three titles without hover. */
@@ -345,17 +286,17 @@ body.flocking #club #cosmos:after{background:linear-gradient(#03040abd 2%,transp
  .satellite[data-slot="2"]{--speed:-.77}
  .satellite[data-slot="3"]{--speed:-.46}
  .satellite[data-slot="4"]{--speed:.46}
- #clusters:is([data-group="1"],[data-group="4"]) .satellite[data-slot="1"]{--left:12%;--top:31%}
- #clusters:is([data-group="1"],[data-group="4"]) .satellite[data-slot="2"]{--left:16%;--top:77%}
- #clusters:is([data-group="1"],[data-group="4"]) .satellite[data-slot="3"]{--left:81%;--top:17%}
- #clusters:is([data-group="1"],[data-group="4"]) .satellite[data-slot="4"]{--left:90%;--top:64%}
- #clusters:is([data-group="2"],[data-group="5"]) .satellite[data-slot="1"]{--left:15%;--top:18%}
- #clusters:is([data-group="2"],[data-group="5"]) .satellite[data-slot="2"]{--left:13%;--top:70%}
- #clusters:is([data-group="2"],[data-group="5"]) .satellite[data-slot="3"]{--left:87%;--top:24%}
- #clusters:is([data-group="2"],[data-group="5"]) .satellite[data-slot="4"]{--left:84%;--top:70%}
- #clusters[data-group="1"] .satellite[data-slot="4"]{--left:87%}
- .satellite[data-slot="2"] .cue,.portal[data-slot="1"] .cue{max-width:min(19vw,210px);left:86%}
- .satellite[data-slot="4"] .cue,.portal[data-slot="4"] .cue{max-width:min(19vw,210px);left:10%}
+ .plane:is([data-group="1"],[data-group="4"]) .satellite[data-slot="1"]{--left:12%;--top:31%}
+ .plane:is([data-group="1"],[data-group="4"]) .satellite[data-slot="2"]{--left:16%;--top:77%}
+ .plane:is([data-group="1"],[data-group="4"]) .satellite[data-slot="3"]{--left:81%;--top:17%}
+ .plane:is([data-group="1"],[data-group="4"]) .satellite[data-slot="4"]{--left:90%;--top:64%}
+ .plane:is([data-group="2"],[data-group="5"]) .satellite[data-slot="1"]{--left:15%;--top:18%}
+ .plane:is([data-group="2"],[data-group="5"]) .satellite[data-slot="2"]{--left:13%;--top:70%}
+ .plane:is([data-group="2"],[data-group="5"]) .satellite[data-slot="3"]{--left:87%;--top:24%}
+ .plane:is([data-group="2"],[data-group="5"]) .satellite[data-slot="4"]{--left:84%;--top:70%}
+ .plane[data-group="1"] .satellite[data-slot="4"]{--left:87%}
+ .satellite[data-slot="2"] .cue{max-width:min(19vw,210px);left:86%}
+ .satellite[data-slot="4"] .cue{max-width:min(19vw,210px);left:10%}
 }
 @media(max-width:760px){
  .caption.listing{width:min(100%,359px)}
@@ -369,7 +310,7 @@ body.flocking #club #cosmos:after{background:linear-gradient(#03040abd 2%,transp
 }
 @media(min-width:761px) and (max-width:1060px){
  .satellite .slug{max-width:19vw;text-wrap:balance}
- #clusters[data-group] .satellite[data-slot="4"]{--left:88.5%;--top:67%}
- #clusters[data-group] .satellite[data-slot="2"]{--left:11.5%;--top:68%}
+ .plane[data-group] .satellite[data-slot="4"]{--left:88.5%;--top:67%}
+ .plane[data-group] .satellite[data-slot="2"]{--left:11.5%;--top:68%}
  .caption{width:48vw}
 }

@@ -1,0 +1,117 @@
+/* Long Distance V · the aperture and lens share a single persistent viewport. */
+body.through #club{--band:clamp(62px,9.7dvh,98px)}
+body.through #stage #galaxy{display:none}
+body.through #cosmos #stardust{opacity:.88;transition:none}
+body.through #club #cosmos:after{background:linear-gradient(#03040aab 2%,transparent 23% 64%,#03040ab3 91%)}
+body.through #club #receiver{border:0}
+.through #overture{display:block;position:absolute;inset:0;z-index:3;touch-action:none;user-select:none}
+.through #overture[inert],.through #clusters[inert]{pointer-events:none}
+.through #clusters{
+ display:grid;position:absolute;inset:0;z-index:2;
+ grid-template-rows:clamp(36px,5.7dvh,80px) 1fr clamp(44px,7.1dvh,78px);
+ user-select:none;touch-action:none;font:14px var(--sans)
+}
+.through #tide{touch-action:none}
+.through #signals{z-index:3}
+.through #overture #logotype,.through #overture #journey,.through #overture #signals{transition:none}
+body.unframed #overture :is(#logotype,#journey,#signals){opacity:0!important}
+.through #logotype{z-index:4}
+.through #journey{top:auto;bottom:-3.5dvh;gap:7px}
+#journey u{height:clamp(20px,3dvh,42px)}
+.knot{
+ --halo:min(14vw,21dvh);position:absolute;left:0;top:0;width:var(--halo);height:min(11vw,13dvh);
+ pointer-events:auto;translate:-50% -50%;text-align:center;cursor:zoom-in;border-radius:50%;will-change:transform;
+ background:radial-gradient(closest-side,#cfdfff32,transparent);isolation:isolate
+}
+.knot i{position:absolute;width:5px;height:5px;left:50%;top:50%;translate:-50% -50%;background:#fff;border-radius:50%;box-shadow:0 0 4px 2px #fff,0 0 16px 6px #afbfffce,0 0 42px 15px #7e93ff66;transition:scale .6s}
+.knot i:before,.knot i:after{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;height:1px;width:38px;background:linear-gradient(90deg,transparent,#fff,transparent)}
+.knot i:after{rotate:90deg;width:28px}
+.knot span{
+ position:absolute;top:85%;left:50%;translate:-50% 0;color:#f1f4ff;
+ font:400 clamp(14px,1.1vw,20px)/1.3 var(--sans);text-shadow:0 0 5px #00031b,0 0 10px #00031b,0 0 15px #030414;white-space:nowrap;transition:letter-spacing .5s
+}
+.knot small{font:11px var(--mono);color:#c4cce5;vertical-align:2px;margin-right:3px}
+.knot:is(:hover,:focus-visible) i{scale:1.64}
+.knot:is(:hover,:focus-visible) span{letter-spacing:.06em}
+.knot:nth-child(4) span,.knot:nth-child(2) span{top:auto;bottom:85%}
+.through .ensemble{transition:none;will-change:transform;translate:-50% -50%}
+.print .grain{position:absolute;inset:0;mask-image:var(--gate,none);mask-size:400% 1100%;mask-repeat:no-repeat;mask-position:var(--grain,0% 0%)}
+.solo .slug{display:none}
+.satellite .slug{opacity:var(--legible,1)}
+.through .ensemble .photograph:after{opacity:.28}
+.through .solo .photograph:after{opacity:.49}
+.through .satellite:not(:hover,:has(:focus-visible)) .acetate:last-child{opacity:0}
+.through .plane[inert] *{pointer-events:none!important}
+#approach{
+ position:absolute;z-index:3;top:78%;left:50%;translate:-50% -50%;width:80%;text-align:center;text-shadow:0 0 15px #050616;pointer-events:none;
+ display:grid;gap:10px;font:400 clamp(28px,3.55vw,68px)/1.05 var(--sans);letter-spacing:-.043em
+}
+#approach small{font:12px var(--mono);text-transform:uppercase;letter-spacing:.14em;color:#c4c9e5}
+.through #course{border:0}
+.through #trail{position:relative;gap:23px;align-self:center;padding-bottom:11px}
+#distance{
+ --length:clamp(30px,4vw,72px);position:absolute;margin:0;height:14px;padding:0;
+ width:calc(6 * var(--length) + 22px);opacity:.84;bottom:3px;left:50%;translate:-50% 0;
+ appearance:none;background:none;cursor:ew-resize;touch-action:none
+}
+#distance::-webkit-slider-runnable-track{height:1px;background:#bfcce93f;box-shadow:none;border:0}
+#distance::-webkit-slider-thumb{width:22px;height:2px;border-radius:2px;margin-top:0;background:#eef2ff;border:0;box-shadow:0 0 9px 1px #f9faff91;appearance:none}
+#distance::-moz-range-track{height:1px;background:#bfcce93f}
+#distance::-moz-range-thumb{width:22px;height:2px;background:white;border:0}
+.through #milestones:before{display:none}
+.through #milestones button i{width:4px;height:4px}
+.through #milestones button[aria-current=true]:after{width:20px}
+@media(max-width:760px){
+ .through #clusters{grid-template-rows:40px 1fr 42px}
+ .knot{width:24vw;height:10dvh}
+ .knot span{font-size:12px}
+ .knot small{display:none}
+ .knot:nth-child(2) span{bottom:auto;top:85%}
+ .knot:nth-child(4) span{bottom:auto;top:85%}
+ .knot:nth-child(5) span,.knot:nth-child(6) span{font-size:11px}
+ .through #clusters #trail{padding-bottom:4px}
+ .through #distance{bottom:-3px}
+ .through #approach{top:78%}
+}
+@media(max-height:740px) and (max-width:760px){
+ .through #clusters{grid-template-rows:34px 1fr 37px}
+}
+@media(max-height:660px) and (min-width:761px){
+ .through #clusters{grid-template-rows:33px 1fr 34px}
+}
+@media(max-height:590px){
+ .through #clusters{grid-template-rows:37px minmax(460px,1fr) 38px;touch-action:pan-y;overflow-y:auto}
+ .through #journey{bottom:-26px}
+}
+@media(prefers-reduced-motion:reduce){
+ .knot *{transition:none}
+}
+
+/* A light leak centered on the approaching knot. */
+.coreLight{display:none}
+.through .coreLight{
+ display:block;position:absolute;top:0;left:0;width:min(43vw,45dvh);height:min(30vw,33dvh);
+ translate:-50% -50%;mix-blend-mode:screen;pointer-events:none;
+ background:radial-gradient(ellipse closest-side,#f7fcffad,#ceddff61 8%,#b2caff34 22%,#a2affb16 46%,transparent 86%)
+}
+@media(min-width:761px){body.through #mast #curtain{display:grid;place-items:center}}
+body.unframed #clusters :is(.slug,.records,.caption,#course,#trail,#approach){opacity:0!important;pointer-events:none}
+body.through.unframed #stage{touch-action:none}
+#trail #milestones button:first-child i{background:none;width:7px;height:7px;outline:1px solid #d9e1ffab}
+#trail #milestones button:first-child{margin:0}
+.through #clusters .caption{text-shadow:0 1px 3px #020312,0 1px 18px #01020f,0 0 11px #010417}
+@media(max-width:760px){
+ #trail #milestones button{width:min(36px,9vw)}
+ .through #distance{--length:min(36px,9vw)}
+ .through #clusters #trail{gap:2px}
+ .through #trail>button{width:min(40px,10vw)}
+ .knot:nth-child(5) span{top:82%;bottom:auto}
+ .knot:nth-child(6) span{top:auto;bottom:78%;display:block}
+ .through #journey{bottom:-1.6dvh}
+ .knot:nth-child(4) span{translate:-60% 0}
+}
+@media(max-height:740px) and (max-width:760px){
+ .knot:nth-child(6) span{bottom:77%;font-size:10px}
+ .knot:nth-child(5) span{top:71%}
+ .through #journey{bottom:-2.6dvh}
+}

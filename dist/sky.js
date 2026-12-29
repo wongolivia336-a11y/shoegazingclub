@@ -29,18 +29,17 @@
  let dest=3,pos=3,at=-1,frame=0,last=0,dirty=true,stamp=0,drag=null,ignoreClick=false,x=0,y=0,mx=0,my=0,scrollSum=0,scrollEnd=0,prevWheel=0
  const homeOn=()=>contains('overture')
  const inCluster=()=>contains('flocking')
- const voyage=makeClusterVoyage({reduced,visit,home:()=>enter(3,false,true),seek:i=>nocturne.seek(i),link})
- const nocturne=makeNoctiluca(canvas,reduced,()=>{if(!contains('unframed'))visit(0)})
- function visit(i=0,id,release){
+ const nocturne=makeNoctiluca(canvas,reduced)
+ const voyage=makeClusterVoyage({reduced,visit,nocturne,link})
+ function visit(i=0,id,release,instant=false){
   closeBox()
-  if(!skyOn())enter(3,false,true)
-  const fromHome=homeOn()
-  if(!inCluster()){
-   setMode(false);map(false)
-   sky.inert=true;sky.setAttribute('aria-hidden','true')
-   cancelAnimationFrame(frame);frame=0;last=0
-  }
-  voyage.go(i,id,release,fromHome)
+  if(!contains('through'))enter(3,false,true)
+  voyage.go(i,id,release,instant)
+ }
+ function toHome(){
+  closeBox()
+  if(contains('through'))voyage.home()
+  else enter(3,false,true)
  }
  const zoomBtn=$('#mapToggle'),meter=$('#nRecord')
  const historyIndex=+(pairParams.get('entry')??3)
@@ -119,6 +118,7 @@
  const curtain=$('#curtain')
  function clearSky(on){
   flag('unframed',on)
+  $('#clusters').inert=on||!inCluster()
   curtain.title=(on?'显示界面':'隐藏界面')+' · H'
   curtain.setAttribute('aria-label',on?'显示界面':'隐藏界面')
   curtain.setAttribute('aria-pressed',String(on))
@@ -132,14 +132,14 @@
  const toggleSky=()=>clearSky(!contains('unframed'))
  $('#tide').addEventListener('dblclick',toggleSky)
  function setMode(isHome){
-  if(inCluster())voyage.hide()
+  if(contains('through'))voyage.hide()
   if(contains('unframed'))clearSky(false)
   flag('overture',isHome)
   hero.inert=!isHome;hero.setAttribute('aria-hidden',String(!isHome))
   sky.inert=isHome;sky.setAttribute('aria-hidden',String(isHome))
   clearTimeout(scrollEnd);drag=null;ignoreClick=false;scrollSum=0;stamp=performance.now()
   nocturne.show(true,isHome,isHome?3:pos)
-  if(isHome){cancelAnimationFrame(frame);frame=0;last=0}
+  if(isHome){cancelAnimationFrame(frame);frame=0;last=0;voyage.show()}
  }
  function map(on){
   document.querySelectorAll('.skyLinks button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.a===(homeOn()?'home':'allStars'))))
@@ -178,7 +178,7 @@
  }
  function leave(){
   if(!skyOn())return
-  if(inCluster())voyage.hide()
+  if(contains('through'))voyage.hide()
   clearSky(false)
   flag('stargazing',false);flag('wholeSky',false);sky.inert=true;sky.setAttribute('aria-hidden','true')
   for(const e of all('#orbit,#guide,#station,#left'))e.inert=false
@@ -214,7 +214,7 @@
   const now=performance.now(),quietFor=now-prevWheel;prevWheel=now
   if(!delta)return
   if(homeOn()||inCluster()){
-   if(!contains('unframed'))voyage.wheel(delta,now,quietFor,homeOn())
+   voyage.wheel(delta)
    return
   }
   if(now-stamp<490)return
@@ -260,16 +260,21 @@
  $('#stage').addEventListener('pointerdown',e=>{if(!drag)ignoreClick=false},true)
  document.addEventListener('keydown',e=>{
   if(modal.open||e.isComposing||e.target.matches('input,textarea')||!$('#quiet').hidden||e.ctrlKey||e.metaKey||e.altKey)return
-  if(homeOn()&&e.key.toLowerCase()==='h'){if(!e.repeat)toggleSky();e.stopImmediatePropagation();return}
+  if(contains('through')&&e.key.toLowerCase()==='h'){if(!e.repeat)toggleSky();e.stopImmediatePropagation();return}
   if(contains('unframed')&&e.key==='Escape'){clearSky(false);e.stopImmediatePropagation();return}
   if(e.key.toLowerCase()==='g'){if(skyOn())leave();else enter(3,false,true);return}
   if(!skyOn())return
-  if(contains('unframed'))return
+  if(contains('unframed')){
+   if(['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)){
+    e.preventDefault();voyage.next(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)
+   }
+   return
+  }
   if(inCluster()&&voyage.key(e))return
   if(inCluster()&&e.key!=='Escape')return
   if(e.key==='Escape'){
    if(!tv.hidden||!pearlPanel.hidden||chatOpen||contains('theater')||document.fullscreenElement)return
-   e.stopImmediatePropagation();if(mapOn())map(false);else if(homeOn())leave();else enter(3,false,true)
+   e.stopImmediatePropagation();if(mapOn())map(false);else if(homeOn())leave();else toHome()
   }else if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Home','End'].includes(e.key)){
    e.preventDefault()
    if(homeOn()){visit(['End','ArrowLeft','ArrowUp'].includes(e.key)?5:0);return}
@@ -332,7 +337,7 @@
   earlier:()=>hop(Math.round(dest)-1),laterStar:()=>hop(Math.round(dest)+1),
   starGo:j=>hop(+j),dossier:j=>dossier(+j),skyTalk:j=>shareQuestion(+j),
   sleeveLink:j=>+j===at?dossier(+j):hop(+j),shows,livePick:showLive,
-  home:()=>enter(3,false,true),
+  home:toHome,
   city:j=>{if(skyOn())leave();keepCity(j)},
   archive:()=>{keepArchive();const h=box.querySelector('.sheet h2');h.insertAdjacentHTML('beforebegin','<div class="archiveLinks">'+btnSky('bandList','乐队索引')+btnSky('gloss','盯鞋简史')+btnSky('allStars','星图档案')+btnSky('shows','Live 现场')+'</div>')},
   profile:()=>{keepProfile();$('.studioLink').insertAdjacentHTML('beforebegin',btnSky('allStars',icon('horizon')+'银河 · 盯鞋音乐史','','row'))},
@@ -358,8 +363,7 @@
   if(Math.abs(d)<47)return
   pinch.done=true;tactile.strike()
   if(contains('unframed'))return
-  if(homeOn()){if(d<0)enter(3,true);else visit(0)}
-  else if(inCluster()){if(d<0)enter(3,false,true);else voyage.next(1)}
+  if(contains('through')){if(d<0)voyage.next(-1);else voyage.next(1)}
   else if(skyOn()){if(d<0)map(true);else if(mapOn())map(false);else enter(3,false,true)}
   else if(d<0){if(contains('horizon'))setView(false);else enter(3,false,true)}
   else if(!contains('horizon'))setView(true)

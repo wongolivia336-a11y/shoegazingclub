@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05060b"><title>Long Distance — Shoegaze Listening Club</title>
-<link rel="icon" href="orbital.svg"><link rel="preload" as="image" href="lane.webp"><link rel="stylesheet" href="club.css"><link rel="stylesheet" href="aqua.css"><link rel="stylesheet" href="galaxy.css"><link rel="stylesheet" href="nightfall.css"><link rel="stylesheet" href="cluster.css"><link rel="prefetch" href="impressions.webp">
+<link rel="icon" href="orbital.svg"><link rel="preload" as="image" href="lane.webp"><link rel="stylesheet" href="club.css"><link rel="stylesheet" href="aqua.css"><link rel="stylesheet" href="galaxy.css"><link rel="stylesheet" href="nightfall.css"><link rel="stylesheet" href="cluster.css"><link rel="stylesheet" href="flight.css"><link rel="prefetch" href="impressions.webp">
 </head><body class="frost">
 <div id="club"><div id="cosmos" aria-hidden="true"><div id="stardust"></div><div id="occult"></div><div id="afterglow"></div><canvas id="particles"></canvas><canvas id="stream"></canvas></div>
 <header>
@@ -28,7 +28,7 @@
 <span id="submark" aria-hidden="true">SHOEGAZE LISTENING CLUB</span>
 </button></h1>
 <div id="signals" role="navigation" aria-label="乐队星标"></div>
-<button data-a="clusters" id="journey"><span><b>滚动探索</b><em>上滑探索</em> <i></i>6 星团 · 30 组乐队</span><u></u></button>
+<button data-a="clusters" id="journey"><span><b>滚动靠近</b><em>上滑靠近</em> <i></i>6 星团 · 30 组乐队</span><u></u></button>
 </section>
 <section id="clusters" inert aria-label="乐队星团" aria-hidden="true">
 <div id="course">
@@ -36,10 +36,10 @@
  <div id="bearings"></div>
  <button data-a="bandList" class="directory"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor"><path d="M1 5h2m3 0h13M1 10h2m3 0h13M1 15h2m3 0h13"/></svg>乐队索引</button>
 </div>
-<div id="cloud"></div>
+<div id="cloud"></div><div id="approach" aria-hidden="true"></div>
 <div id="trail">
  <button data-a="outward" aria-label="上一星团">←</button>
- <div id="milestones"></div>
+ <div id="milestones"></div><input id="distance" aria-label="飞行距离" type="range" min="0" max="6" step="0.001" value="0">
  <button data-a="inward" aria-label="下一星团">→</button>
 </div>
 </section>
@@ -122,5 +122,5 @@
 <div id="quiet" hidden><span>LD　/　HOLD</span><div id="quietName"></div><div><button class="play" data-a="play"></button><button data-a="quiet">唤回界面</button></div></div>
 <noscript><div>请允许 JavaScript 以转动星尘球和地球仪。</div></noscript>
 <script src="earth.js"></script><script src="link.js"></script><script src="feel.js"></script><script src="club.js"></script><script src="studio-controls.js"></script>
-<script src="constellations.js"></script><script src="live-links.js"></script><script src="prompts.js"></script><script src="noctiluca.js"></script><script src="bands.js"></script><script src="cluster.js"></script><script src="sky.js"></script>
+<script src="constellations.js"></script><script src="live-links.js"></script><script src="prompts.js"></script><script src="noctiluca.js"></script><script src="bands.js"></script><script src="three.min.js"></script><script src="track.js"></script><script src="space.js"></script><script src="cluster.js"></script><script src="sky.js"></script>
 </body></html>
