@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fcf5f1"><title>Long Distance — Shoegaze Listening Club</title>
+<link rel="icon" href="ld.svg"><link rel="preload" as="image" href="globe.webp"><link rel="stylesheet" href="club.css">
+</head><body>
+<div id="club">
+<header>
+<nav class="navl"><button class="logo" data-a="home" aria-label="Long Distance"><img src="ld.svg" alt=""></button><button data-a="world" title="世界与城市">World</button><button data-a="archive" title="歌曲与时间旁注">Archive</button></nav>
+<button class="word" data-a="home">Long Distance<small>SHOEGAZE LISTENING CLUB</small></button>
+<nav class="navr"><button data-a="lounge" id="loungelink" title="共听休息厅">Lounge<i hidden></i></button><button data-a="night" id="night" aria-label="切换深夜模式"></button><button data-a="profile" class="user"><i class="led"></i><span id="user">oli</span></button></nav>
+</header>
+<main id="stage">
+<section class="instrument" id="device" aria-label="地球仪">
+<div class="product"></div>
+<div class="surface" id="surface" role="group" tabindex="0" aria-label="拖动旋转地球，按左右方向键遇见乐迷"><canvas id="land"></canvas><div id="pins"></div></div>
+<button data-a="prevCity" class="base prevCity" title="上一座城市" aria-label="上一座城市"></button><button data-a="spin" id="roller" class="base roller" title="转一转，随机相遇" aria-label="转动地球仪"></button><button data-a="nextCity" class="base nextCity" title="下一座城市" aria-label="下一座城市"></button>
+</section>
+<svg id="leader" aria-hidden="true"><path></path><circle r="2.6"></circle></svg>
+<section class="left" id="left">
+<div class="window radio">
+<div class="bar"><button class="jewel" data-a="mini" title="收起窗口" aria-label="收起窗口"></button><button class="jewel" data-a="info" title="乐迷选曲" aria-label="乐迷选曲"></button><button class="jewel" data-a="pearl" title="转轮播放器" aria-label="转轮播放器"></button><span>Now listening</span></div>
+<div id="radioInfo"></div></div>
+<button class="glass" hidden id="showRadio" data-a="mini">打开乐迷窗口</button>
+</section>
+<aside class="right" id="right">
+<div id="friends"><button class="eyebrow" data-a="world" title="所有城市">FRIENDS ON AIR<small class="demoLabel">模拟乐迷</small></button><div id="onair"></div>
+<button class="glass random" data-a="spin">Take me somewhere</button></div>
+<section class="window chat" id="chat" hidden>
+<div class="bar"><button class="jewel" data-a="lounge" title="收起聊天" aria-label="收起聊天"></button><span>Listening Lounge</span><button data-a="lounge" class="x" aria-label="收起聊天">×</button></div>
+<div id="room"></div><div id="messages" aria-live="polite"></div>
+<form id="chatForm"><textarea id="chatInput" rows="1" maxlength="320" placeholder="想到了什么…" aria-label="聊天消息"></textarea><button id="chatSend" type="submit">发送</button></form><button class="noteLink" data-a="note"></button>
+</section></aside>
+<div id="guide"><span data-i="move"></span> 我们的地球村　·　拖动地球遇见乐迷</div>
+</main>
+<footer>
+<button class="import" data-a="add"><span data-i="folder"></span>导入音乐</button>
+<section class="dock" id="dock">
+<button class="songIcon" data-a="pearl" title="打开转轮随身听"><i class="cover" id="artwork"></i><span><b id="title"></b><em id="artist"></em></span></button>
+<div class="controls"><button data-a="prev" data-i="back" aria-label="上一首"></button><button class="play" data-a="play" aria-label="播放"></button><button data-a="next" data-i="next" aria-label="下一首"></button></div>
+<div id="timebar"><time id="elapsed">0:00</time><div id="track"><input id="seek" type="range" min="0" max="105" step=".05" value="0" aria-label="播放进度"><div id="marks"></div></div><time id="total">1:45</time></div>
+<button data-a="queue" data-i="queue" title="播放列表" aria-label="播放列表"></button><button data-a="pearl" data-i="ipod" title="转轮随身听" aria-label="转轮随身听"></button>
+</section>
+<button class="note" data-a="note"><span data-i="write"></span>留在歌里</button>
+</footer></div>
+<audio id="music" preload="metadata"></audio>
+<input type="file" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg,.aac,.opus" id="files" multiple hidden>
+<dialog id="modal" aria-label="Long Distance"><div id="box"></div></dialog>
+<div id="toast" role="status"></div><div id="drop" hidden>松开，把歌放进随身听</div>
+<div id="quiet" hidden><span>LD　/　HOLD</span><div id="quietName"></div><div><button class="play" data-a="play"></button><button data-a="quiet">唤回界面</button></div></div>
+<script src="earth.js"></script><script src="club.js"></script>
+</body></html>
