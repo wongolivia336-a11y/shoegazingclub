@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05060b"><title>Long Distance — Shoegaze Listening Club</title>
-<link rel="icon" href="orbital.svg"><link rel="preload" as="image" href="lane.webp"><link rel="stylesheet" href="club.css"><link rel="stylesheet" href="aqua.css"><link rel="stylesheet" href="galaxy.css"><link rel="stylesheet" href="nightfall.css"><link rel="stylesheet" href="cluster.css"><link rel="stylesheet" href="flight.css"><link rel="prefetch" href="impressions.webp">
+<link rel="icon" href="orbital.svg"><link rel="preload" as="image" href="lane.webp"><link rel="stylesheet" href="club.css"><link rel="stylesheet" href="aqua.css"><link rel="stylesheet" href="galaxy.css"><link rel="stylesheet" href="nightfall.css"><link rel="stylesheet" href="cluster.css"><link rel="stylesheet" href="flight.css"><link rel="stylesheet" href="darkroom.css"><link rel="preload" as="image" href="afterimage.png"><link rel="prefetch" href="impressions.webp">
 </head><body class="frost">
 <div id="club"><div id="cosmos" aria-hidden="true"><div id="stardust"></div><div id="occult"></div><div id="afterglow"></div><canvas id="particles"></canvas><canvas id="stream"></canvas></div>
 <header>
@@ -23,23 +23,31 @@
 <main id="stage">
 <section id="overture" aria-label="银河 · 拖动星尘球，滚动进入乐队星团" aria-hidden="true" inert>
 <div id="tide" aria-label="拖动旋转星尘球，双击隐藏界面"></div>
-<h1 id="logotype"><button data-a="clusters" title="探索盯鞋乐队" aria-label="Long Distance · Shoegaze Listening Club · 进入乐队星团">
+<h1 id="logotype"><button data-a="study" title="靠近粒子合照" aria-label="Long Distance · Shoegaze Listening Club · 靠近粒子合照">
 <span id="wordmark" aria-hidden="true">Long Distance</span>
 <span id="submark" aria-hidden="true">SHOEGAZE LISTENING CLUB</span>
 </button></h1>
 <div id="signals" role="navigation" aria-label="乐队星标"></div>
-<button data-a="clusters" id="journey"><span><b>滚动靠近</b><em>上滑靠近</em> <i></i>6 星团 · 30 组乐队</span><u></u></button>
+<button data-a="study" id="journey"><span><b>滚动靠近</b><em>上滑靠近</em> <i></i>粒子暗房 · 6 星团</span><u></u></button>
 </section>
 <section id="clusters" inert aria-label="乐队星团" aria-hidden="true">
 <div id="course">
  <button data-a="home" class="backOrbit" aria-label="返回银河"><span>←</span> 银河</button>
+ <div id="roomName" hidden><span>粒子暗房</span><small>Silver Dust</small></div>
  <div id="bearings"></div>
  <button data-a="bandList" class="directory"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor"><path d="M1 5h2m3 0h13M1 10h2m3 0h13M1 15h2m3 0h13"/></svg>乐队索引</button>
 </div>
-<div id="cloud"></div><div id="approach" aria-hidden="true"></div>
+<div id="cloud"></div>
+<div id="silverLab" inert>
+ <div class="labCaption"><h1 id="labName">Afterimage</h1><span id="plateLabel" aria-live="polite">正在采样</span></div>
+ <div class="labControls"><span class="rub">划过合照，拨开星尘</span>
+ <button type="button" data-a="personalPlate" data-j="study" title="选择本地图片，仅当前页面可见">导入合照</button>
+ <button type="button" id="resetStudy" data-a="forgetPlate" data-j="study" hidden>还原</button>
+ <button type="button" data-a="groupGo" data-j="0">进入星团</button></div>
+</div><div id="approach" aria-hidden="true"></div>
 <div id="trail">
- <button data-a="outward" aria-label="上一星团">←</button>
- <div id="milestones"></div><input id="distance" aria-label="飞行距离" type="range" min="0" max="6" step="0.001" value="0">
+ <button id="outLabel" data-a="outward" aria-label="上一星团">←</button>
+ <div id="milestones"></div><input id="distance" aria-label="飞行距离" type="range" min="0" max="7" step="0.001" value="0">
  <button data-a="inward" aria-label="下一星团">→</button>
 </div>
 </section>
@@ -116,11 +124,11 @@
 <div class="bar"><button class="jewel" data-a="hideVideo" title="收起并停止预览" aria-label="收起并停止预览">−</button><button class="jewel" data-a="zoomVideo" aria-label="放大或还原预览">+</button><span>YouTube · Link</span><button class="tiny" data-a="hideVideo" aria-label="关闭预览">×</button></div>
 <div id="screen"></div><div class="vtail"><a id="official" target="_blank" rel="noopener noreferrer">在 YouTube 打开</a><button data-a="videoChat" id="videoChat">打开聊天</button><button data-a="video">换链接</button></div></section>
 <audio id="music" preload="metadata"></audio>
-<input type="file" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg,.aac,.opus" id="files" multiple hidden>
+<input hidden type="file" accept="image/jpeg,image/png,image/webp,image/avif" id="choosePlate"><input type="file" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg,.aac,.opus" id="files" multiple hidden>
 <dialog id="modal" aria-label="Long Distance"><div id="box"></div></dialog>
 <div id="toast" role="status"></div><div id="drop" hidden>松开，把歌放进随身听</div>
 <div id="quiet" hidden><span>LD　/　HOLD</span><div id="quietName"></div><div><button class="play" data-a="play"></button><button data-a="quiet">唤回界面</button></div></div>
 <noscript><div>请允许 JavaScript 以转动星尘球和地球仪。</div></noscript>
 <script src="earth.js"></script><script src="link.js"></script><script src="feel.js"></script><script src="club.js"></script><script src="studio-controls.js"></script>
-<script src="constellations.js"></script><script src="live-links.js"></script><script src="prompts.js"></script><script src="noctiluca.js"></script><script src="bands.js"></script><script src="three.min.js"></script><script src="track.js"></script><script src="space.js"></script><script src="cluster.js"></script><script src="sky.js"></script>
+<script src="constellations.js"></script><script src="live-links.js"></script><script src="prompts.js"></script><script src="noctiluca.js"></script><script src="bands.js"></script><script src="three.min.js"></script><script src="track.js"></script><script src="sample.js"></script><script src="silver.js"></script><script src="plates.js"></script><script src="space.js"></script><script src="cluster.js"></script><script src="sky.js"></script>
 </body></html>

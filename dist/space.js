@@ -1,8 +1,10 @@
 'use strict'
 // Six groups live in the same right-handed world. A unit is the height of
 // the film gate at focus. The UI uses the very same camera as the dust.
-function makeSilverSpace(canvas, reduced) {
+function makeSilverSpace(canvas, reduced, wakeFrame) {
  const T=window.LD_THREE, scene=new T.Scene(), camera=new T.PerspectiveCamera(46,1,.028,70)
+ const silver=createSilverDust(T,scene,reduced,wakeFrame)
+ let shade=0
  const focal=.5/Math.tan(23*Math.PI/180), interval=3.65, TAU=Math.PI*2
  const saturate=x=>Math.min(1,Math.max(0,x))
  const smooth=(a,b,x)=>{const u=saturate((x-a)/(b-a));return u*u*(3-2*u)}
@@ -214,7 +216,7 @@ function makeSilverSpace(canvas, reduced) {
   const u=body.material.uniforms
   u.uGain.value=gain/Math.pow(quality,.66);u.uGather.value=form;u.uTime.value=t;u.uSize.value=pixel*size;u.uTurn.value=turn
  }
- function draw(p,t,mx,my,rects,dt){
+ function draw(p,t,mx,my,rects,dt,study){
   if(!curve)return nodes
   if(renderer&&badShader){cpu();resize(W,H,rects)}
   // Under sustained load, trim the same seeded buffers progressively. Never
@@ -291,6 +293,12 @@ function makeSilverSpace(canvas, reduced) {
     set(obj,flux,plate,.92+.17*nearGap+(1-forward)*1.5,.21*Math.sin(t*.126+i)+.15*j,t)
    }
   }
+  const plate=study(nodes)
+  shade=silver.pose(plate,camera,focal,W,H,pixel,dt,!renderer)
+  if(plate){
+   const depth=plate.opacity*(.55+.45*shade)
+   for(const obj of layers)if(obj.visible)obj.material.uniforms.uGain.value*=1-.838*depth
+  }
   if(renderer)renderer.render(scene,camera)
   else{scene.updateMatrixWorld();paintSoftware(t)}
   return nodes
@@ -349,6 +357,7 @@ function makeSilverSpace(canvas, reduced) {
     }
    }
   }
+  silver.raster(buf,w,h,pixel)
   ink.fill(0xff000000)
   for(let i=0;i<buf.length;i++){
    const a=buf[i]
@@ -357,5 +366,5 @@ function makeSilverSpace(canvas, reduced) {
   }
   ctx.putImageData(bitmap,0,0)
  }
- return {resize,draw,get software(){return !renderer}}
+ return {resize,draw,stir:silver.stir,relax:silver.relax,get shade(){return shade},get software(){return !renderer}}
 }

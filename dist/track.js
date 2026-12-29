@@ -1,8 +1,8 @@
 'use strict'
 
-// 0 = far field. 1..6 = cluster centers. No camera, DOM or timer dependencies.
-function makeFlightTrack(reduced) {
- const clamp = value => Math.max(0, Math.min(6, value))
+// 0 = far field. The caller may include a prelude before its archive. No camera, DOM or timer dependencies.
+function makeFlightTrack(reduced,end=6) {
+ const clamp = value => Math.max(0, Math.min(end, value))
  // Preserve the unsnapped coordinate. Successive trackpad deltas, however small,
  // always count, even when the lens has settled exactly on an artist.
  let source = 'jump'

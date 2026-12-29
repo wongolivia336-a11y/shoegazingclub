@@ -37,8 +37,9 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
      '<span class="foil"><i>'+r.year+'</i><b>LD / '+digits(i+1)+'</b></span><span class="cue">'+label+' <time>'+r.year+'</time></span></button>'
    }).join('')+'</div></div>'
  }
- const track=makeFlightTrack(reduced),space=makeSilverSpace($('#stream'),reduced)
+ const track=makeFlightTrack(reduced,7),space=makeSilverSpace($('#stream'),reduced,ask)
  const hero=$('#overture'),stage=$('#stage'),slider=$('#distance'),trail=$('#trail'),approach=$('#approach')
+ const lab=makeSilverLab({ask,space,stage,track,who:()=>artist,active:()=>active,updateInfo})
  const label=$('#bearings'),course=$('#course'),titles=$('#logotype'),journey=$('#journey')
  const sat=x=>Math.max(0,Math.min(1,x))
  const smooth=(lo,hi,x)=>{const d=sat((x-lo)/(hi-lo));return d*d*(3-2*d)}
@@ -66,7 +67,7 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
   $('#cosmos').append(glow)
   return {plane,star,glow,caption:plane.querySelector('.caption'),slots:entries.slice(),last:null,swap:null}
  })
- nav.innerHTML='<button data-a="home" title="银河" aria-label="回到远景"><i></i></button>'+paths.map((p,k)=>'<button data-a="groupGo" data-j="'+k+'" title="'+p.title+'" aria-label="'+digits(k+1)+' '+p.title+'"><i></i></button>').join('')
+ nav.innerHTML='<button data-a="home" title="银河" aria-label="回到远景"><i></i></button><button data-a="study" title="粒子暗房" aria-label="粒子暗房"><i></i></button>'+paths.map((p,k)=>'<button data-a="groupGo" data-j="'+k+'" title="'+p.title+'" aria-label="'+digits(k+1)+' '+p.title+'"><i></i></button>').join('')
  const menu=all('.skyLinks button')
  let active=false,frame=0,dirty=true,layout,box,room,clock=0,last=0,journeyPhase=null,px=0,py=0,dx=0,dy=0,lastStop=-1
  // A single nonfigurative noise plate for the darkroom aperture. Only the
@@ -100,13 +101,13 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
   }
   if(!r){
    return '<h1 class="'+(b.artist.length>18?'longName':'')+'">'+esc(b.artist)+'</h1>'+
-    '<div class="context"><span>'+esc(b.city)+'</span><i></i>'+access()+'</div>'+
+    '<div class="context"><span>'+esc(b.city)+'</span><i></i>'+access()+'<i></i>'+lab.bandButton(artist)+'</div>'+
     '<p>'+esc(b.bio)+'</p><div class="invitation">'+btn('spread','展开 3 张 CD','pull')+liveAction()+btn('talkBand','聊乐队','discuss')+'</div>'
   }
   const service=new URL(r.url).hostname.endsWith('.bandcamp.com')?'Bandcamp':'Apple Music'
   return '<button class="returnBand" data-a="clearDisc">←　'+esc(b.artist)+'</button>'+
    '<h2 class="'+(r.title.length>38?'fullName':'')+'">'+esc(r.title)+'</h2>'+
-   '<div class="context">CD '+digits(disc+1)+'　/　'+r.year+'<i></i>'+access()+'</div>'+
+   '<div class="context">CD '+digits(disc+1)+'　/　'+r.year+'<i></i>'+access()+'<i></i>'+lab.bandButton(artist)+'</div>'+
    '<div class="invitation"><a class="pull" target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">'+service+' 听 ↗</a>'+liveAction()+btn('talkBand','聊这张','discuss')+'</div>'
  }
  function updateInfo(){
@@ -141,7 +142,7 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
  function pick(index){
   const s=scenes[index],choice=choices[index],slot=s.slots.findIndex(item=>item.id===choice.id)
   if(slot>0){
-   if(!dirty&&!reduced.matches&&Math.abs(track.position-index-1)<.25){
+   if(!dirty&&!reduced.matches&&Math.abs(track.position-index-2)<.25){
     const start=s.slots.map(({el,id})=>({id,rect:el.getBoundingClientRect()}))
     s.swap={start,time:clock}
    }
@@ -166,8 +167,8 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
   region.dataset.group=group
   pick(group)
   label.innerHTML='<span>'+digits(group+1)+' / 06</span><b>'+p.title+'</b><em>'+p.en+'</em>'
-  ;[...nav.children].forEach((el,i)=>el.setAttribute('aria-current',String(i===group+1)))
-  $('#trail [data-a=outward]').setAttribute('aria-label',group===0?'退回银河':'上一星团')
+  ;[...nav.children].forEach((el,i)=>el.setAttribute('aria-current',String(i===group+2)))
+  $('#trail [data-a=outward]').setAttribute('aria-label',group===0?'返回暗房':'上一星团')
   const b=$('#trail [data-a=inward]')
   b.setAttribute('aria-label',group===size-1?'重新探索银河':'下一星团')
   b.textContent=group===size-1?'↺':'→'
@@ -227,6 +228,8 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
     item.print.style.setProperty('--grain',(100*(grain%4)/3)+'% '+(10*(grain>>2))+'%')
     item.grain=grain
    }
+   const local=!j&&lab.has(item.id)
+   item.el.classList.toggle('personal',local)
    opacity(item.gate,Math.sqrt(amount))
    opacity(item.records,smooth(.45,.92,amount))
    item.records.style.visibility=amount>.57?'':'hidden'
@@ -244,23 +247,33 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
   last=time
   const cut=reduced.matches
   if(!cut)clock+=dt
-  const p=track.step(dt)
+  const r=track.step(dt)
+  // The darkroom occupies the first part of the same curve. Keep the
+  // original archive coordinates from halfway to the first cluster.
+  const p=r<1.5?r*r*r*(.5/3.375):r-1
+  const opening=r<1.48
   const ease=cut?1:1-Math.exp(-dt*6)
   dx+=((cut?0:px)-dx)*ease;dy+=((cut?0:py)-dy)*ease
-  const near=p>.29
+  const near=r>.29
   context(near)
   const index=nearest(p)
   activate(index)
   if(dirty)measure()
-  nocturne.route(p)
-  const nodes=space.draw(p,clock,dx,dy,layout,dt)
+  nocturne.route(Math.max(p,Math.min(.65,r)))
+  const nodes=space.draw(p,clock,dx,dy,layout,dt,n=>lab.show(r,index,clock,layout,n))
+  const shade=space.shade
+  $('#particles').style.opacity=1-.81*shade
   scenes.forEach((s,i)=>present(s,nodes[i],i,p))
+  const closest=Math.round(r)
+  if(nav.children[closest].getAttribute('aria-current')!=='true'){
+   ;[...nav.children].forEach((el,i)=>el.setAttribute('aria-current',String(i===closest)))
+  }
   const d=p-1-index
-  const titleFade=1-smooth(.014,.29,p)
-  opacity(titles,titleFade);opacity(journey,1-smooth(0,.24,p))
-  titles.style.transform='scale('+(1+.79*p)+')'
-  opacity(radios,1-smooth(.27,.54,p))
-  const arrival=smooth(.28,.59,p)
+  const titleFade=1-smooth(.014,.29,r)
+  opacity(titles,titleFade);opacity(journey,1-smooth(0,.24,r))
+  titles.style.transform='scale('+(1+.79*r)+')'
+  opacity(radios,1-smooth(.062,.36,r))
+  const arrival=smooth(.28,.59,r)
   opacity(trail,arrival);opacity(course,arrival)
   const t=p-Math.floor(p)
   const arriving=Math.min(size-1,Math.floor(p))
@@ -269,16 +282,16 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
    const name=paths[arriving]
    approach.innerHTML='<small>'+digits(arriving+1)+'　/　'+name.en+'</small><span>'+esc(library[choices[arriving].id].artist)+'</span>'
   }
-  const sub=smooth(.25,.366,t)*(1-smooth(.54,.626,t))
+  const sub=smooth(1.28,1.48,r)*smooth(.25,.366,t)*(1-smooth(.54,.626,t))
   opacity(approach,sub)
-  $('#stardust').style.opacity=.94-.29*smooth(.15,.45,p)-.13*sub
-  const mute=p>.234||contains('unframed')
+  $('#stardust').style.opacity=(.94-.29*smooth(.15,.45,p)-.13*sub)*(1-.72*shade)
+  const mute=r>.234||contains('unframed')
   if(titles.inert!==mute)titles.inert=journey.inert=mute
   opacity(label,1-smooth(.35,.5,Math.abs(d)))
-  slider.value=p
-  slider.setAttribute('aria-valuetext',near?paths[index].title+' · '+library[artist].artist:'银河')
-  const stop=Math.round(p)
-  if(Math.abs(p-stop)<.054&&stop!==lastStop){
+  slider.value=r
+  slider.setAttribute('aria-valuetext',near?opening?'粒子暗房':paths[index].title+' · '+library[artist].artist:'银河')
+  const stop=Math.round(r)
+  if(Math.abs(r-stop)<.054&&stop!==lastStop){
    if(lastStop!==-1)tactile.strike('tick')
    lastStop=stop
   }
@@ -290,7 +303,7 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
   track.jump(0,true);journeyPhase=null;context(false);ask()
  }
  function hide(){
-  active=false;cancelAnimationFrame(frame);frame=0;last=0
+  active=false;$('#particles').style.opacity='';cancelAnimationFrame(frame);frame=0;last=0
   flag('through',false);flag('flocking',false)
   region.inert=true;region.setAttribute('aria-hidden','true')
   journeyPhase=null;lastStop=-1
@@ -303,13 +316,14 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
    pick(g)
   }
   region.scrollTop=0
-  track.jump(g+1,instant);ask()
+  track.jump(g+2,instant);ask()
  }
  function next(d){
   const p=track.target
   const target=d>0?Math.floor(p+.08)+1:Math.ceil(p-.08)-1
-  if(target<1||target>size)home()
-  else visit(target-1)
+  if(target<1||target>size+1)home()
+  else if(target===1)actions.study()
+  else visit(target-2)
  }
  function wheel(delta){track.wheel(delta);ask()}
  function key(e){
@@ -319,7 +333,7 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
   else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key))next(-1)
   else if(e.key==='Home'||e.key==='-')home()
   else if(e.key==='End')visit(size-1)
-  else if(['+','='].includes(e.key))spread()
+  else if(['+','='].includes(e.key)&&track.position>1.48)spread()
   else return false
   e.preventDefault();e.stopImmediatePropagation();return true
  }
@@ -343,7 +357,7 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
   if(!a)return
   if(a.axis)hotUntil=performance.now()+260
   track.release();ask()
-  if(a.axis==='x'&&journeyPhase&&e.type==='touchend'){
+  if(a.axis==='x'&&journeyPhase&&track.position>1.48&&e.type==='touchend'){
    const dx=a.x-e.changedTouches[0].clientX
    if(Math.abs(dx)>46){const ids=paths[group].ids;open(ids[(ids.indexOf(artist)+Math.sign(dx)+ids.length)%ids.length])}
   }
@@ -421,11 +435,11 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
   input.dispatchEvent(new Event('input'));input.focus()
  }
  Object.assign(actions,{
-  clusters:()=>{if(journeyPhase)directory();else visit(0)},
+  clusters:()=>{if(journeyPhase&&track.position>1.48)directory();else visit(0)},
   groupGo:j=>visit(+j),inward:()=>next(1),outward:()=>next(-1),
   portrait:id=>id===artist?spread():open(id),
   openDisc:j=>{const [id,k]=j.split('.');visit(where(id),id,+k)},
   spread,clearDisc:()=>{pinned=false;disc=-1;updateInfo()},talkBand:chatAbout,credits,bandList:directory,indexPick:open
  })
- return {go,show,hide,home,next,wheel,key,showIndex:nowPlaying,start:id=>visit(Math.max(0,where(id)),id,-1,true)}
+ return {go,show,hide,home,next,wheel,key,study:instant=>{track.jump(1,instant);ask()},showIndex:nowPlaying,start:id=>visit(Math.max(0,where(id)),id,-1,true)}
 }

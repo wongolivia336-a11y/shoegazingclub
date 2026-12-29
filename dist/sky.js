@@ -277,7 +277,7 @@
    e.stopImmediatePropagation();if(mapOn())map(false);else if(homeOn())leave();else toHome()
   }else if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Home','End'].includes(e.key)){
    e.preventDefault()
-   if(homeOn()){visit(['End','ArrowLeft','ArrowUp'].includes(e.key)?5:0);return}
+   if(homeOn()){if(['End','ArrowLeft','ArrowUp'].includes(e.key))visit(5);else if(e.key!=='Home')actions.study();return}
    hop(e.key==='Home'?0:e.key==='End'?N-1:Math.round(dest)+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1))
   }else if(homeOn()){if(e.key==='-')enter(3,true);else if(e.key==='+'||e.key==='=')visit(0)}else if(e.key==='-')map(true)
   else if(e.key==='='||e.key==='+')map(false)
@@ -375,6 +375,7 @@
  if(pairParams.get('pair')!=='1'){
   if(initialView==='clusters'||window.LD_BANDS[pairParams.get('band')]?.records)voyage.start(pairParams.get('band'))
   else if(initialView==='galaxy'||initialView==='stars')enter(Number.isInteger(historyIndex)?clampI(historyIndex):3,initialView==='stars')
+  else if(initialView==='dust'){enter(3,false,true);voyage.study(true)}
   else if(initialView==='sky'||(!pairParams.has('view')&&!pairParams.has('sample')))enter(3,false,true)
  }
  flag('frost',false)
