@@ -6,13 +6,13 @@ const assert = require('node:assert/strict')
 const file = process.argv[2] || [path.join(__dirname, 'track.js'), path.join(__dirname, '../dist/track.js')].find(fs.existsSync)
 const make = vm.runInNewContext(fs.readFileSync(file, 'utf8') + '\nmakeFlightTrack')
 const near = (a, b, margin = 1e-10) => assert(Math.abs(a-b) < margin, [a, b].join(' vs '))
-function settle(track) {
+function settle(track, start = 0) {
  const direction = Math.sign(track.target - track.position)
  let left = 1200
  while (track.moving && left--) {
   const previous = track.position
   const current = track.step(1 / 120)
-  assert(current >= 0 && current <= 6)
+  assert(current >= start && current <= 6)
   assert(direction * (current - previous) >= -1e-12)
   assert(direction * (track.target - current) >= -1e-12)
  }
@@ -90,6 +90,23 @@ t.step(.1)
 const interrupted = t.position
 t.drag(64)
 near(t.target, interrupted+.2)
+const earth = make({matches:false}, 6, -1)
+earth.wheel(-100)
+near(settle(earth,-1),-.2)
+earth.wheel(-500)
+near(settle(earth,-1),-1)
+earth.drag(320)
+earth.release()
+near(settle(earth,-1),0)
+earth.jump(6)
+near(settle(earth,-1),6)
+earth.jump(-1)
+near(settle(earth,-1),-1)
+earth.jump(2)
+earth.step(.06)
+assert(earth.position<0 && earth.position>-1)
+earth.wheel(-80)
+near(settle(earth,-1),-1)
 const media = {matches:false}
 const polite = make(media)
 polite.wheel(100)

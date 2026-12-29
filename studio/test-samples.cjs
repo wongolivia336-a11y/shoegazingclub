@@ -17,7 +17,7 @@ function plate(width,height) {
  return {width,height,data}
 }
 const img=plate(240,160)
-const opts={count:10001,trio:true}
+const opts={count:10001}
 const a=sample(img,opts)
 assert.deepEqual(a,sample(img,opts))
 assert.equal(a.count,10001)
@@ -36,9 +36,9 @@ for(let i=0;i<3*a.count;i+=3){
  near(a.tones[i+2],.5+.5*(r-55)/255)
  const opacity=a.tones[i+1]
  assert.ok(opacity>=0&&opacity<=1)
- if(Math.hypot(u-.51,v-.50)<.05){assert.ok(z>.062&&opacity>.998);center++}
- if(Math.hypot(u-.25,v-.35)<.05){assert.ok(z>-.01&&z<.046&&opacity>.95);side++}
- if(u<.12&&v<.12){assert.ok(z<-.05&&opacity<.01);corner++}
+ if(Math.hypot(u-.51,v-.50)<.05){assert.ok(z>.028&&opacity>.998);center++}
+ if(Math.hypot(u-.25,v-.35)<.05){assert.ok(z>-.04&&z<.028&&opacity>.95);side++}
+ if(u<.07&&v<.07){assert.ok(z<-.055&&opacity<.025);corner++}
  if(i<3*.35*a.count) bins[Math.floor(u*12)+12*Math.floor(v*8)]++
 }
 assert.ok(center&&side&&corner)

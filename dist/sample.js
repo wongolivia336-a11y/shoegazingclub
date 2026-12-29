@@ -4,7 +4,7 @@
 // luma, without a display curve. Keep it independent of the feather and
 // transparency so dark points can still fly back into the galaxy.
 function sampleSilverPlate({data,width,height},options={}){
- const count=options.count??158000,aspect=width/height,trio=options.trio===true
+ const count=options.count??158000,aspect=width/height
  if(!Number.isSafeInteger(count)||count<0||!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||
     width<1||height<1||!data||data.length<4*width*height)throw new RangeError('Expected an RGBA plate and integer sample count')
  const positions=new Float32Array(count*3),tones=new Float32Array(count*3)
@@ -36,35 +36,15 @@ function sampleSilverPlate({data,width,height},options={}){
   const a=Math.max(0,x-r),b=Math.min(w,x+r+1),c=Math.max(0,y-r),d=Math.min(h,y+r+1)
   return (sum[d*stride+b]-sum[c*stride+b]-sum[d*stride+a]+sum[c*stride+a])/((b-a)*(d-c))
  }
- function dome(x,y,cx,cy,rx,ry){
-  const dx=(x-cx)/rx,dy=(y-cy)/ry
-  return smooth(1,0,dx*dx+dy*dy)
- }
- function join(a,b){
-  const k=Math.max(0,.034-Math.abs(a-b))
-  return Math.max(a,b)+k*k/.136
- }
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
   const u=(x+.5)/w,v=(y+.5)/h,X=u*2-1,Y=v*2-1
   const r=X*X+Y*Y,close=mean(x,y,1),broad=mean(x,y,6)
-  let z
-  if(trio){
-   // Hand-shaped depth cues for the fictional trio only. The singer sits
-   // in front of two players, with the window on the rear plane.
-   const left=join(.098*dome(u,v,.257,.342,.19,.35),.079*dome(u,v,.17,.86,.31,.48))
-   const right=join(.084*dome(u,v,.752,.321,.213,.38),.056*dome(u,v,.85,.83,.32,.46))
-   const front=join(.153*dome(u,v,.513,.489,.191,.373),.122*dome(u,v,.511,.96,.315,.473))
-   z=-.082+join(front,join(left,right))+.012*dome(u,v,.518,.54,.047,.107)
-   z+=.021*(broad-.33)+.017*(close-broad)
-  }else{
-   // A soft convex relief for an arbitrary single exposure. This is an
-   // artistic depth estimate, not a metric reconstruction of the scene.
-   z=.041-.111*smooth(0,1.05,r)+.057*(broad-.42)+.037*(close-broad)
-  }
+  // Estimate a soft relief from the exposure's light and local contrast.
+  const z=.041-.111*smooth(0,1.05,r)+.057*(broad-.42)+.037*(close-broad)
   const wave=.054*Math.sin(X*8+Y*3)*Math.sin(Y*9-X*4)+.027*Math.sin(19*X+12*Y)+.013*Math.cos(27*X-31*Y)
-  const edge=r-(trio?.22:.57)*X*X*Y*Y+wave+.035*(.42-broad)
+  const edge=r-.57*X*X*Y*Y+wave+.035*(.42-broad)
   const i=x+y*w
-  feather[i]=(1-smooth(trio?.44:.55,trio?1.02:1.15,edge))*(1-smooth(.81,.996,Math.max(Math.abs(X),Math.abs(Y))))
+  feather[i]=(1-smooth(.55,1.15,edge))*(1-smooth(.81,.996,Math.max(Math.abs(X),Math.abs(Y))))
   relief[i]=z
  }
  function mix4(arr,k,f,g){

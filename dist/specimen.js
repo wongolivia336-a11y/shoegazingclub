@@ -2,7 +2,7 @@
 const find=s=>document.querySelector(s)
 const display=find('#display')
 const explanations={
- sky:'点 Long Distance 进入暗房，划过合照拨开星尘。独立打开后可滚动或倒退。',
+ sky:'点地球村遇见乐迷，点星团去翻唱片。独立打开后，在银河前后滚动。',
  clusters:'拖动底部的距离条。悬停或轻触合照摊开唱片，点 CD 选一张带去聊天。',
  galaxy:'拖动唱片翻阅年代，点开档案聊一首歌。独立打开后可用滚轮探索。',
  horizon:'拖动地球，点亮一座城市。按下两侧窗格图标，收起乐迷和推荐曲。',

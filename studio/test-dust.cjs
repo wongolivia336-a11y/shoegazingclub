@@ -10,7 +10,7 @@ const field = Function('performance',code('silver')+'\nreturn createSilverDust')
 const reduced = {matches:false}
 const scene = new T.Scene(),dust = field(T,scene,reduced,()=>{})
 const data = new Uint8ClampedArray(96*64*4).fill(166)
-const plate = sample({width:96,height:64,data},{count:40000,trio:true})
+const plate = sample({width:96,height:64,data},{count:40000})
 function frame(form,source=plate){
  const param={plate:source,form,clock:0,x:180,y:120,width:320,span:320,depth:1,turn:.35,opacity:1}
  dust.pose(param,new T.PerspectiveCamera(),1.2,360,240,1,.017,true)
@@ -43,9 +43,9 @@ dust.stir(197,139);now+=90
 assert.deepEqual(frame(1),still)
 frame(1,sample({width:96,height:64,data},{count:16000}))
 assert.equal(scene.children[0].geometry.attributes.position.count,16000)
-const track=Function(code('track')+'\nreturn makeFlightTrack')()(reduced,7)
-for(const [px,pos] of [[500,1],[500,2],[2500,7],[500,7],[-3000,1],[-500,0]]){
+const track=Function(code('track')+'\nreturn makeFlightTrack')()(reduced)
+for(const [px,pos] of [[500,1],[500,2],[2000,6],[500,6],[-2500,1],[-500,0]]){
  track.wheel(px)
  assert.equal(track.step(.016),pos)
 }
-console.log('One buffer across the flight, localized wake, return, replacement, reduced motion, seven stops OK')
+console.log('One buffer across the flight, localized wake, return, replacement, reduced motion, six stops OK')

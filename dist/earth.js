@@ -4,7 +4,8 @@ function makeEarth(root,cities,onPick){
  const leader=document.querySelector('#leader'), path=leader.firstElementChild, dot=leader.lastElementChild;
  const pi=Math.PI,rad=pi/180, sin=Math.sin,cos=Math.cos;
  const radio=document.querySelector('.radio'),left=document.querySelector('.left'),roller=document.querySelector('#roller')
- const horizon=()=>document.body.classList.contains('horizon'),lift=Math.asin(.18/.49)/rad
+ const through=()=>document.body.classList.contains('through')
+ const horizon=()=>!through()&&document.body.classList.contains('horizon'),lift=Math.asin(.18/.49)/rad
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  let sparks=new Float32Array(),lon=151,lat=18,sel=0,drag=null,land=new Float32Array(),raf=0
  let turn=null,rolling=false,ticks=0,width=0,limit=1,half=false,night=false,drawDots=null
@@ -128,7 +129,7 @@ function makeEarth(root,cities,onPick){
    width=Math.max(1,root.offsetWidth)
    const sz=clamp(Math.round(width*Math.min(2.5,devicePixelRatio+.6)),400,2048)
    if(g.width!==sz)g.width=g.height=sz
-   half=horizon();night=document.body.classList.contains('midnight')
+   half=horizon();night=through()||document.body.classList.contains('midnight')
    const fraction=half?getComputedStyle(root).getPropertyValue('--globe-visible').trim():''
    limit=half?(parseFloat(fraction)/(fraction.endsWith('%')?100:1)||.55)-.012:1
    return draw()
@@ -168,7 +169,7 @@ function makeEarth(root,cities,onPick){
    const p=points[sel]
    // Keep the SVG measurable while hidden, including the first frame after a drag.
    leader.style.visibility='hidden'
-   if(!p||p.b.hidden||drag?.moved||rolling||radio.hidden)return
+   if(through()||!p||p.b.hidden||drag?.moved||rolling||radio.hidden)return
    const q=leader.getBoundingClientRect()
    if(!q.width||!q.height)return
    const f=radio.getBoundingClientRect(),s=root.getBoundingClientRect()

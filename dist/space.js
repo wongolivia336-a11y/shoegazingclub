@@ -216,7 +216,7 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
   const u=body.material.uniforms
   u.uGain.value=gain/Math.pow(quality,.66);u.uGather.value=form;u.uTime.value=t;u.uSize.value=pixel*size;u.uTurn.value=turn
  }
- function draw(p,t,mx,my,rects,dt,study){
+ function draw(p,t,mx,my,rects,dt,plateForFrame,toward=0){
   if(!curve)return nodes
   if(renderer&&badShader){cpu();resize(W,H,rects)}
   // Under sustained load, trim the same seeded buffers progressively. Never
@@ -231,11 +231,12 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
   const u=p-.116*Math.sin(TAU*p)
   curve.getPoint(u/6,eye)
   const zoom=smooth(.05,.72,p)
-  camera.position.set(eye.x+mx*.023,eye.y-my*.022,eye.z+focal)
+  const retreat=smooth(.02,.98,toward)
+  camera.position.set(eye.x+mx*.023,eye.y-my*.022,eye.z+focal+retreat*1.48)
   camera.updateMatrixWorld()
   belt.position.z=.03;belt.rotation.z=Math.sin(t*.13)*.024
   belt.scale.setScalar(Math.min(1,aspect*1.16))
-  set(belt,.54*(1-smooth(.015,.51,p)),0,1.04,t*.006,t)
+  set(belt,(.54+retreat*.54)*(1-smooth(.015,.51,p)),0,1.04,t*.006,t)
   dust.forEach((d,i)=>{
    const dist=i-u
    set(d,smooth(-.75,.02,dist)*(1-smooth(1.12,3.8,dist))*(.27+.53*zoom),0,1.1,.008*t,t)
@@ -293,7 +294,7 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
     set(obj,flux,plate,.92+.17*nearGap+(1-forward)*1.5,.21*Math.sin(t*.126+i)+.15*j,t)
    }
   }
-  const plate=study(nodes)
+  const plate=plateForFrame(nodes)
   shade=silver.pose(plate,camera,focal,W,H,pixel,dt,!renderer)
   if(plate){
    const depth=plate.opacity*(.55+.45*shade)

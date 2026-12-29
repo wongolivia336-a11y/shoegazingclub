@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05060b"><title>Long Distance — Shoegaze Listening Club</title>
-<link rel="icon" href="orbital.svg"><link rel="preload" as="image" href="lane.webp"><link rel="stylesheet" href="club.css"><link rel="stylesheet" href="aqua.css"><link rel="stylesheet" href="galaxy.css"><link rel="stylesheet" href="nightfall.css"><link rel="stylesheet" href="cluster.css"><link rel="stylesheet" href="flight.css"><link rel="stylesheet" href="darkroom.css"><link rel="preload" as="image" href="afterimage.png"><link rel="prefetch" href="impressions.webp">
+<link rel="icon" href="orbital.svg"><link rel="preload" as="image" href="lane.webp"><link rel="stylesheet" href="club.css"><link rel="stylesheet" href="aqua.css"><link rel="stylesheet" href="galaxy.css"><link rel="stylesheet" href="nightfall.css"><link rel="stylesheet" href="cluster.css"><link rel="stylesheet" href="flight.css"><link rel="stylesheet" href="coast.css"><link rel="prefetch" href="impressions.webp">
 </head><body class="frost">
 <div id="club"><div id="cosmos" aria-hidden="true"><div id="stardust"></div><div id="occult"></div><div id="afterglow"></div><canvas id="particles"></canvas><canvas id="stream"></canvas></div>
 <header>
@@ -12,7 +12,7 @@
 <div id="mast">
 <button data-a="home" class="observatory" title="Long Distance · 银河首页" aria-label="Long Distance · 银河首页"><img alt="" src="orbital.svg"></button>
 <div class="skyLinks" role="navigation" aria-label="Long Distance">
-<button data-a="home">银河</button><button data-a="clusters">星团</button><button data-a="land">地球村</button><button data-a="allStars">编年史</button><button data-a="shows">Live<span> 现场</span></button>
+<button data-a="land">地球村</button><button data-a="home">银河</button><button data-a="clusters">星团</button><button data-a="allStars">编年史</button><button data-a="shows">Live<span> 现场</span></button>
 </div>
 <div class="skyControl">
 <button data-a="lounge" aria-label="乐迷聊天" title="乐迷聊天"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M4.7 17A9.3 8.4 0 1 1 10 20.1l-6.2 1.3z" stroke-linejoin="round"/><path stroke-width="2.1" stroke-linecap="round" d="M8.3 11.8h.1m3.7 0h.1m3.7 0h.1"/></svg><span>共听室</span></button>
@@ -23,31 +23,26 @@
 <main id="stage">
 <section id="overture" aria-label="银河 · 拖动星尘球，滚动进入乐队星团" aria-hidden="true" inert>
 <div id="tide" aria-label="拖动旋转星尘球，双击隐藏界面"></div>
-<h1 id="logotype"><button data-a="study" title="靠近粒子合照" aria-label="Long Distance · Shoegaze Listening Club · 靠近粒子合照">
+<h1 id="logotype"><button data-a="clusters" title="探索盯鞋乐队" aria-label="Long Distance · Shoegaze Listening Club · 进入乐队星团">
 <span id="wordmark" aria-hidden="true">Long Distance</span>
 <span id="submark" aria-hidden="true">SHOEGAZE LISTENING CLUB</span>
 </button></h1>
 <div id="signals" role="navigation" aria-label="乐队星标"></div>
-<button data-a="study" id="journey"><span><b>滚动靠近</b><em>上滑靠近</em> <i></i>粒子暗房 · 6 星团</span><u></u></button>
+<div id="journey">
+ <button data-a="land"><span data-i="globe"></span><b>上滚遇见乐迷</b><em>下滑遇见乐迷</em></button>
+ <i></i><button data-a="clusters"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M8 1C7 8 7 9 0 10C7 11 7 12 8 19C9 12 9 11 16 10C9 9 9 8 8 1ZM16 0C15.5 3.5 15.5 3.5 12 4C15.5 4.5 15.5 4.5 16 8C16.5 4.5 16.5 4.5 20 4C16.5 3.5 16.5 3.5 16 0Z"/></svg><b>下滚探索乐队</b><em>上滑探索乐队</em></button>
+</div>
 </section>
 <section id="clusters" inert aria-label="乐队星团" aria-hidden="true">
 <div id="course">
  <button data-a="home" class="backOrbit" aria-label="返回银河"><span>←</span> 银河</button>
- <div id="roomName" hidden><span>粒子暗房</span><small>Silver Dust</small></div>
  <div id="bearings"></div>
  <button data-a="bandList" class="directory"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor"><path d="M1 5h2m3 0h13M1 10h2m3 0h13M1 15h2m3 0h13"/></svg>乐队索引</button>
 </div>
-<div id="cloud"></div>
-<div id="silverLab" inert>
- <div class="labCaption"><h1 id="labName">Afterimage</h1><span id="plateLabel" aria-live="polite">正在采样</span></div>
- <div class="labControls"><span class="rub">划过合照，拨开星尘</span>
- <button type="button" data-a="personalPlate" data-j="study" title="选择本地图片，仅当前页面可见">导入合照</button>
- <button type="button" id="resetStudy" data-a="forgetPlate" data-j="study" hidden>还原</button>
- <button type="button" data-a="groupGo" data-j="0">进入星团</button></div>
-</div><div id="approach" aria-hidden="true"></div>
+<div id="cloud"></div><div id="approach" aria-hidden="true"></div>
 <div id="trail">
- <button id="outLabel" data-a="outward" aria-label="上一星团">←</button>
- <div id="milestones"></div><input id="distance" aria-label="飞行距离" type="range" min="0" max="7" step="0.001" value="0">
+ <button data-a="outward" aria-label="上一星团">←</button>
+ <div id="milestones"></div><input id="distance" aria-label="飞行距离" type="range" min="0" max="6" step="0.001" value="0">
  <button data-a="inward" aria-label="下一星团">→</button>
 </div>
 </section>
@@ -65,6 +60,12 @@
 </div>
 <div id="stellarBar"><button data-a="earlier" aria-label="上一张档案" data-i="back"></button><div id="years"></div><button data-a="laterStar" aria-label="下一张档案" data-i="next"></button></div>
 <div class="skyFoot"><button id="indexName" data-a="gloss">关于这份选集</button><span class="deskHelp">滚动翻阅　·　点击唱片看档案</span><span class="touchHelp">滑动翻阅，点唱片看档案</span><span id="nRecord"></span></div>
+</section>
+<section id="earthSide" aria-label="地球村 · 城市与乐迷" inert>
+ <div class="airTop"><button data-a="world" class="directory"><span data-i="globe"></span>城市索引</button><button data-a="chooseGlobe" class="directory"><span data-i="horizon"></span>展开地球仪</button></div>
+ <div class="west"><div id="localTime"></div><div id="listeningCity" aria-live="polite"></div></div>
+ <div id="listenerSong" class="east"></div>
+ <div class="rotor"><button data-a="prevCity" aria-label="前一座城市" data-i="back"></button><button data-a="spin">转动地球，随机相遇</button><button data-a="nextCity" aria-label="后一座城市" data-i="next"></button></div>
 </section>
 <div id="orbit"><section class="instrument" id="device" aria-label="地球仪">
 <div class="product"></div>
@@ -130,5 +131,5 @@
 <div id="quiet" hidden><span>LD　/　HOLD</span><div id="quietName"></div><div><button class="play" data-a="play"></button><button data-a="quiet">唤回界面</button></div></div>
 <noscript><div>请允许 JavaScript 以转动星尘球和地球仪。</div></noscript>
 <script src="earth.js"></script><script src="link.js"></script><script src="feel.js"></script><script src="club.js"></script><script src="studio-controls.js"></script>
-<script src="constellations.js"></script><script src="live-links.js"></script><script src="prompts.js"></script><script src="noctiluca.js"></script><script src="bands.js"></script><script src="three.min.js"></script><script src="track.js"></script><script src="sample.js"></script><script src="silver.js"></script><script src="plates.js"></script><script src="space.js"></script><script src="cluster.js"></script><script src="sky.js"></script>
+<script src="constellations.js"></script><script src="live-links.js"></script><script src="prompts.js"></script><script src="noctiluca.js"></script><script src="bands.js"></script><script src="three.min.js"></script><script src="track.js"></script><script src="sample.js"></script><script src="silver.js"></script><script src="plates.js"></script><script src="routes.js"></script><script src="coast.js"></script><script src="space.js"></script><script src="drift.js"></script><script src="cluster.js"></script><script src="sky.js"></script>
 </body></html>

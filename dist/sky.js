@@ -41,6 +41,10 @@
   if(contains('through'))voyage.home()
   else enter(3,false,true)
  }
+ function travelEarth(instant=false){
+  if(!contains('through'))enter(3,false,true)
+  voyage.land(instant)
+ }
  const zoomBtn=$('#mapToggle'),meter=$('#nRecord')
  const historyIndex=+(pairParams.get('entry')??3)
  const geometry={w:0,h:0,phone:false}
@@ -260,9 +264,10 @@
  $('#stage').addEventListener('pointerdown',e=>{if(!drag)ignoreClick=false},true)
  document.addEventListener('keydown',e=>{
   if(modal.open||e.isComposing||e.target.matches('input,textarea')||!$('#quiet').hidden||e.ctrlKey||e.metaKey||e.altKey)return
+  if(contains('through')&&e.target.closest('#surface')&&e.key.startsWith('Arrow'))return
   if(contains('through')&&e.key.toLowerCase()==='h'){if(!e.repeat)toggleSky();e.stopImmediatePropagation();return}
   if(contains('unframed')&&e.key==='Escape'){clearSky(false);e.stopImmediatePropagation();return}
-  if(e.key.toLowerCase()==='g'){if(skyOn())leave();else enter(3,false,true);return}
+  if(e.key.toLowerCase()==='g'){if(contains('ashore'))toHome();else travelEarth();return}
   if(!skyOn())return
   if(contains('unframed')){
    if(['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)){
@@ -274,10 +279,10 @@
   if(inCluster()&&e.key!=='Escape')return
   if(e.key==='Escape'){
    if(!tv.hidden||!pearlPanel.hidden||chatOpen||contains('theater')||document.fullscreenElement)return
-   e.stopImmediatePropagation();if(mapOn())map(false);else if(homeOn())leave();else toHome()
+   e.stopImmediatePropagation();if(mapOn())map(false);else if(homeOn()&&!contains('earthward'))travelEarth();else toHome()
   }else if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Home','End'].includes(e.key)){
    e.preventDefault()
-   if(homeOn()){if(['End','ArrowLeft','ArrowUp'].includes(e.key))visit(5);else if(e.key!=='Home')actions.study();return}
+   if(homeOn()){if(e.key==='End')visit(5);else if(e.key==='Home')toHome();else voyage.next(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1);return}
    hop(e.key==='Home'?0:e.key==='End'?N-1:Math.round(dest)+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1))
   }else if(homeOn()){if(e.key==='-')enter(3,true);else if(e.key==='+'||e.key==='=')visit(0)}else if(e.key==='-')map(true)
   else if(e.key==='='||e.key==='+')map(false)
@@ -332,13 +337,13 @@
  }
  const keepCity=actions.city,keepProfile=actions.profile,keepArchive=actions.archive,keepInfo=actions.info
  Object.assign(actions,{
-  curtain:toggleSky,galaxy:()=>enter(3,false,true),land:leave,chronicle:()=>hop(0),
+  curtain:toggleSky,galaxy:()=>enter(3,false,true),land:()=>travelEarth(),openInstrument:()=>{leave();earth.reframe()},chronicle:()=>hop(0),
   starFull:fullscreen,starMap:()=>map(!mapOn()),gloss:introSky,allStars:()=>enter(at<0?3:at,true),
   earlier:()=>hop(Math.round(dest)-1),laterStar:()=>hop(Math.round(dest)+1),
   starGo:j=>hop(+j),dossier:j=>dossier(+j),skyTalk:j=>shareQuestion(+j),
   sleeveLink:j=>+j===at?dossier(+j):hop(+j),shows,livePick:showLive,
   home:toHome,
-  city:j=>{if(skyOn())leave();keepCity(j)},
+  city:j=>{if(skyOn()&&!contains('ashore'))travelEarth();keepCity(j)},
   archive:()=>{keepArchive();const h=box.querySelector('.sheet h2');h.insertAdjacentHTML('beforebegin','<div class="archiveLinks">'+btnSky('bandList','乐队索引')+btnSky('gloss','盯鞋简史')+btnSky('allStars','星图档案')+btnSky('shows','Live 现场')+'</div>')},
   profile:()=>{keepProfile();$('.studioLink').insertAdjacentHTML('beforebegin',btnSky('allStars',icon('horizon')+'银河 · 盯鞋音乐史','','row'))},
   info:()=>{
@@ -375,8 +380,8 @@
  if(pairParams.get('pair')!=='1'){
   if(initialView==='clusters'||window.LD_BANDS[pairParams.get('band')]?.records)voyage.start(pairParams.get('band'))
   else if(initialView==='galaxy'||initialView==='stars')enter(Number.isInteger(historyIndex)?clampI(historyIndex):3,initialView==='stars')
-  else if(initialView==='dust'){enter(3,false,true);voyage.study(true)}
-  else if(initialView==='sky'||(!pairParams.has('view')&&!pairParams.has('sample')))enter(3,false,true)
+  else if(initialView==='earth'){enter(3,false,true);travelEarth(true)}
+  else if(initialView==='dust'||initialView==='sky'||(!pairParams.has('view')&&!pairParams.has('sample')))enter(3,false,true)
  }
  flag('frost',false)
  if(pairParams.has('sample')&&parent!==window)window.addEventListener('message',e=>{

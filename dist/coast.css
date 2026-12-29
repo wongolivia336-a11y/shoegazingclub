@@ -1,0 +1,145 @@
+/* One sky, two directions. The atlas and city globe share the transport. */
+#earthSide{display:none}
+.through .personal.solo .photograph :is(.print,.slug),.through .personal.solo .photograph:after{visibility:hidden}
+#choosePlate{display:none}
+#mast .skyLinks button:nth-child(4){margin-left:1.3em}
+#mast .skyLinks button:nth-child(4):before{content:"";position:absolute;top:50%;height:12px;border-left:1px solid #d2ddff47;translate:calc(-1.475vw - .65em) -50%}
+.through #journey{display:flex;align-items:center;justify-content:center;gap:19px;bottom:0;padding:0;touch-action:none}
+.through #journey button{display:flex;align-items:center;gap:8px;padding:12px 0}
+.through #journey button:hover{color:#fff;text-shadow:0 0 8px #d0d5ff}
+.through #journey svg{height:18px;width:18px}
+.through #journey>i{display:block;height:14px;width:1px;background:#c6d1fb59}
+.through .invitation{gap:clamp(16px,1.72vw,32px)}
+.invitation .cityConnection{color:#d1dfff}
+.invitation .cityConnection:hover{color:white}
+.through.earthward #club #orbit{
+ display:block;position:absolute;inset:0;z-index:3;overflow:visible;visibility:visible;transform:none;transition:none;
+ pointer-events:none;width:100%;margin:0;aspect-ratio:auto;height:100%
+}
+.through.earthward #club #orbit:after{display:none}
+.through.earthward #club #orbit #device{
+ position:absolute;inset:50% auto auto 50%;translate:-50% -50%;margin:0;mix-blend-mode:normal;
+ width:min(44.6vw,67dvh);min-width:0;aspect-ratio:1;transform:rotate(var(--tilt)) scale(var(--rise));will-change:transform
+}
+.through #device :is(.base,.product){display:none}
+.through.earthward #device #surface{
+ position:absolute;inset:0;translate:0;width:100%;height:100%;border-radius:100%;isolation:isolate;user-select:none;
+ background:radial-gradient(circle at 43% 36%,#1a274575,#040816ec 47%,#090f21fa 75%);
+ box-shadow:inset 0 0 1px 1px #edf4ffab,inset 0 1px 12px #daebffb8,inset 0 0 36px #accaff44,inset 0 0 96px #687df93a,0 0 30px #91adff50,0 0 118px #536dbd3a
+}
+.through.earthward #surface:before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.34;border-radius:100%;background:url(veil.webp) center/125%;mix-blend-mode:screen}
+.through.ashore #device #surface{pointer-events:auto}
+.through #device #land{position:absolute;width:100%;filter:drop-shadow(0 0 2px #aec7ff55)}
+.through #pins .pin:before{background:#eef5ff;border:0;box-shadow:0 0 0 1px #dbe6ff57,0 0 6px 3px #b5e4ff,0 0 18px 6px #748dffbf}
+.through #pins .pin.active:before{background:#fffcf4;box-shadow:0 0 3px 2px white,0 0 7px 3px #ffede7,0 0 23px 9px #ffc999}
+.through.earthward #earthSide{
+ position:absolute;inset:0;z-index:4;display:block;pointer-events:none;
+ color:#f5f7ff;font:15px/1.45 var(--sans);touch-action:none;text-shadow:0 1px 10px #030612
+}
+#earthSide button{pointer-events:auto}
+#earthSide[inert] *{pointer-events:none}
+body.unframed #earthSide,body.unframed #pins{opacity:0!important}
+.airTop,.rotor,.responses,.follow,.voice{display:flex;align-items:center}
+.airTop{justify-content:space-between;height:clamp(36px,5.7dvh,80px)}
+.airTop button{font-size:14px;gap:8px;min-height:36px;color:#d1d8ea}
+.rotor{justify-content:center;position:absolute;bottom:1.3%;left:50%;translate:-50% 0;white-space:nowrap;gap:22px;color:#d9def3}
+.rotor button{font-size:14px;min-height:36px;letter-spacing:.09em}
+.rotor .ico{width:16px;height:16px}
+.rotor button:not([data-a=spin]){padding:7px}
+.west,.east{position:absolute;top:49.5%;translate:0 -50%;width:23%}
+.west{left:2%}
+.east{right:0}
+#localTime,.signalLabel{font:13px/1.4 var(--mono);letter-spacing:.095em;color:#bec9e7}
+#listeningCity h1{margin:10px 0 26px;font:400 clamp(34px,4.18vw,86px)/1.02 var(--sans);letter-spacing:-.056em}
+#listeningCity p{font:16px/1.8 var(--sans);text-wrap:pretty;color:#e2e7f7;max-width:16em}
+.voice{gap:9px;margin-top:14px;color:#bdc8e2;font-size:13px}
+.voice i{width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 4px white,0 0 8px 2px #b1caff}
+.selection{display:grid;gap:7px;margin:11px 0 22px}
+.selection strong{font:400 clamp(26px,2.67vw,58px)/1.03 var(--sans);letter-spacing:-.045em;text-wrap:balance}
+.selection span{font:18px/1.36 var(--sans);color:#cbd4ef}
+.responses{gap:21px}
+.responses button{font-size:14px;display:inline-flex;align-items:center;gap:6px;min-height:38px;white-space:nowrap}
+.lit{border-radius:40px;color:#080e20;background:linear-gradient(#fff,#cbd7f1);padding:0 18px;box-shadow:0 1px 2px #cfdafe5c}
+#earthSide button:hover{filter:brightness(1.19);text-shadow:0 0 10px #a7baf5}
+.follow{margin-top:20px;align-items:flex-start;flex-direction:column;gap:6px}
+.follow button{font-size:14px;line-height:1.5;text-align:left;color:#dce6ff;padding:3px 0;border-bottom:1px solid #8da1cf60}
+@media(max-width:1030px) and (min-width:761px){
+ .responses{gap:12px}.responses button{font-size:13px}.lit{padding:0 13px}
+ #listeningCity p{font-size:15px}.west{left:0}
+}
+@media(max-width:760px){
+ #mast .skyLinks button:nth-child(4){margin-left:0}
+ #mast .skyLinks button:nth-child(4):before{display:none}
+ .through #journey{gap:12px;bottom:-1.7dvh}
+ .through #journey button{gap:6px}
+ .through #journey em{font-size:12px;letter-spacing:.06em}
+ .through #journey svg{width:15px;height:15px}
+ .through #clusters .context{letter-spacing:0;gap:6px;flex-wrap:wrap;row-gap:0}
+ .through .invitation{gap:3.6vw}
+ .through .invitation a,.through .invitation button{font-size:12px}
+ .through .invitation .pull{padding-inline:12px}
+ .through .invitation .cityConnection .ico{display:none}
+ .through.earthward #club #orbit #device{width:min(87vw,40dvh);top:34%}
+ .airTop button{font-size:12px;gap:6px}
+ .west,.east{width:100%;left:0;text-align:center;translate:none}
+ .west{top:0;display:grid;justify-items:center;height:100%}
+ .west #localTime{display:none}
+ #listeningCity h1{margin:0;line-height:42px;font-size:25px}
+ #listeningCity p{display:none}
+ .voice{position:absolute;top:60.8%;left:50%;translate:-50% 0;width:max-content;margin:0;font-size:12px}
+ .east{top:70%}
+ #listeningCity p{display:block;position:absolute;top:64%;width:100%;left:0;max-width:none;margin:0;font-size:13px;line-height:1.46}
+ #listeningCity h1{font-size:clamp(20px,6.3vw,25px)}
+ .signalLabel{display:none}
+ .selection{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:0 0 13px}
+ .selection strong{font-size:22px}
+ .selection span{font-size:14px}
+ .responses{justify-content:center;gap:22px}
+ .responses button{min-height:33px;font-size:13px}
+ .follow{margin-top:9px;align-items:center;gap:3px;flex-direction:row;justify-content:center;column-gap:14px}
+ .follow button{font-size:12px;text-align:center;padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .rotor{bottom:0;gap:12px}
+ .rotor button{font-size:12px}
+}
+@media(max-width:760px) and (max-height:735px){
+ .through.earthward #club #orbit #device{width:min(83vw,37dvh);top:33%}
+ .voice{top:58%}
+ #listeningCity p{top:62%;font-size:12px}
+ .east{top:67.4%}
+ .selection{margin-bottom:9px}
+ .follow{margin-top:6px}
+ .selection strong{font-size:clamp(16px,5vw,20px)}
+}
+@media(max-height:610px) and (max-width:760px){
+ #listeningCity p{display:none}
+ .east{top:64%}
+ .voice{top:58.2%}
+ .selection{margin-bottom:6px}
+ .rotor button{min-height:26px}
+}
+@media(max-height:555px){
+ .voice,#listeningCity p,.signalLabel{display:none}
+ .selection{margin-bottom:4px}
+ .follow{margin-top:2px}
+ .east{top:58%}
+ .rotor{bottom:-16px}
+}
+.photograph .looseDust{position:absolute;inset:-32%;width:164%;height:164%;pointer-events:none;z-index:2;mix-blend-mode:screen}
+
+@media(max-width:760px) and (max-height:500px) and (orientation:landscape){
+ .through.earthward #club #orbit #device{top:50%;width:min(35vw,54dvh)}
+ .west,.east{height:auto;top:50%;translate:0 -50%;width:29%;text-align:left}
+ .west{justify-items:start}
+ .west #localTime{display:block;font-size:11px}
+ #listeningCity h1{font-size:clamp(17px,3.4vw,25px);line-height:1.35}
+ .east{right:0;left:auto}
+ .selection{display:grid;gap:1px;justify-content:start}
+ .selection strong{font-size:17px}
+ .selection span,.responses button,.follow button{font-size:11px}
+ .responses{gap:8px;justify-content:start}
+ .responses button{min-height:26px}
+ .responses .lit{padding:0 9px}
+ .follow{display:grid;gap:2px;justify-content:start}
+ .follow button{white-space:normal;text-align:left}
+ .rotor{bottom:-6px}
+}
