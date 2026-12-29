@@ -2,7 +2,7 @@
 ;(()=>{
  const rec=window.LD_RECORDS,live=window.LD_LIVE,prompts=window.LD_PROMPTS||[], N=rec.length
  if(!N)return
- const sky=$('#galaxy'),bands=$('#flights'),atlas=$('#atlas'),story=$('#skyText'),strip=$('#years'),bg=$('#stardust'),canvas=$('#particles'),ctx=canvas.getContext('2d')
+ const sky=$('#galaxy'),bands=$('#flights'),atlas=$('#atlas'),story=$('#skyText'),strip=$('#years'),canvas=$('#particles'),hero=$('#overture')
  const reduced=matchMedia('(prefers-reduced-motion:reduce)')
  const eventSource='https://www5a.biglobe.ne.jp/~luminous/set09-.htm'
  const chapters=[
@@ -26,7 +26,9 @@
  const tag=(s,cut=25)=>s.length<=cut?s:s.slice(0,cut)+'…'
  const clampI=i=>limit(i,0,N-1)
  const starrange=(i)=>i<2?'前夜':i<4?'两岸':i<9?'九十年代':i<11?'远渡':i<14?'回潮':'新声'
- let dest=3,pos=3,at=-1,frame=0,twinkle=0,last=0,dirty=true,stamp=0,restoreChat=false,hold=0,drag=null,ignoreClick=false,x=0,y=0,mx=0,my=0,scrollSum=0,scrollEnd=0,prevWheel=0
+ let dest=3,pos=3,at=-1,frame=0,last=0,dirty=true,stamp=0,restoreChat=false,drag=null,ignoreClick=false,x=0,y=0,mx=0,my=0,scrollSum=0,scrollEnd=0,prevWheel=0
+ const homeOn=()=>contains('overture')
+ const nocturne=makeNoctiluca(canvas,reduced,()=>hop(0))
  const zoomBtn=$('#mapToggle'),meter=$('#nRecord')
  const historyIndex=+(pairParams.get('entry')??3)
  const geometry={w:0,h:0,phone:false}
@@ -62,8 +64,7 @@
  }
  function measure(){
   geometry.w=bands.clientWidth;geometry.h=bands.clientHeight;geometry.phone=innerWidth<=760
-  const dpr=Math.min(devicePixelRatio||1,1.7)
-  canvas.width=Math.round(canvas.clientWidth*dpr);canvas.height=Math.round(canvas.clientHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)
+
   dirty=true;ask()
  }
  function render(){
@@ -85,48 +86,49 @@
    el.style.setProperty('--peek',(q*-.32+.40)*100+'%')
 
   })
-  const drift=(pos-7.5)*1.2
-  bg.style.transform='translate3d('+(-drift-x*1.35)+'%,'+(drift*.31-y*1.7)+'%,0) scale('+(mapOn()?1:1.085)+')'
+  nocturne.seek(pos)
   const active=clampI(Math.round(pos))
   if(at!==active)selectText(active)
  }
- let seed=19881991
- const random=()=>{seed=(seed*16807)%2147483647;return seed/2147483647}
- const specks=Array.from({length:610},()=>({x:random(),y:random(),z:random()**3,f:random()*6.283}))
- function paintStars(t){
-  const w=canvas.clientWidth,h=canvas.clientHeight
-  if(!w||!h)return
-  ctx.clearRect(0,0,w,h)
-  ctx.fillStyle='#fff6e5'
-  for(let k=0;k<specks.length;k++){
-   const p=specks[k],z=p.z
-   const sx=((p.x*w*1.3-pos*(8+z*48)-x*34*z+3*w)%(w*1.3))-.13*w
-   const sy=(p.y*h*1.3+pos*(5+z*14)-y*32*z)%(h*1.3)-.16*h
-   const bright=.58+.37*Math.sin(t*.0008+p.f),radius=.6+z*1.55
-   ctx.globalAlpha=bright*(.42+.54*z)
-   ctx.fillRect(sx,sy,radius,radius)
-   if(z>.91&&k%2===0){
-    ctx.globalAlpha=.43*bright;ctx.fillRect(sx+radius/2-.47,sy-5,.94,12);ctx.fillRect(sx-4,sy+radius/2-.46,10,.92)
-   }
-  }
-  ctx.globalAlpha=1
- }
- function ask(){if(!frame&&skyOn()&&!document.hidden)frame=requestAnimationFrame(loop)}
+ function ask(){if(!frame&&!homeOn()&&skyOn()&&!document.hidden)frame=requestAnimationFrame(loop)}
  function loop(t){
-  frame=0;if(!skyOn()||document.hidden)return
+  frame=0;if(!skyOn()||homeOn()||document.hidden)return
   const dt=Math.min(68,t-(last||t-17));last=t
   const k=reduced.matches?1:1-Math.exp(-dt/(drag?58:145))
   pos+=(dest-pos)*k;x+=(mx-x)*k*.8;y+=(my-y)*k*.8
   if(Math.abs(pos-dest)<.0009)pos=dest
   const active=pos!==dest||Math.abs(mx-x)>.003||Math.abs(my-y)>.003
   if(dirty||active){render();dirty=active}
-  if(active||t-twinkle>80||!twinkle){paintStars(t);twinkle=t}
   if(active)ask()
-  else if(!reduced.matches){clearTimeout(hold);hold=setTimeout(ask,92)}
  }
  new ResizeObserver(measure).observe($('#pressing'))
  document.addEventListener('visibilitychange',ask)
+ const curtain=$('#curtain')
+ function clearSky(on){
+  flag('unframed',on)
+  curtain.title=(on?'显示界面':'隐藏界面')+' · H'
+  curtain.setAttribute('aria-label',on?'显示界面':'隐藏界面')
+  curtain.setAttribute('aria-pressed',String(on))
+  for(const el of all('.observatory,.skyLinks,.skyControl button:not(#curtain),#logotype,#signals,#journey,#receiver'))el.inert=on
+  if(on){
+   if(chatOpen)showChat(false)
+   pearlPanel.hidden=true;hideVideo()
+   curtain.focus({preventScroll:true})
+  }
+ }
+ const toggleSky=()=>clearSky(!contains('unframed'))
+ $('#tide').addEventListener('dblclick',toggleSky)
+ function setMode(isHome){
+  if(contains('unframed'))clearSky(false)
+  flag('overture',isHome)
+  hero.inert=!isHome;hero.setAttribute('aria-hidden',String(!isHome))
+  sky.inert=isHome;sky.setAttribute('aria-hidden',String(isHome))
+  clearTimeout(scrollEnd);drag=null;ignoreClick=false;scrollSum=0;stamp=performance.now()
+  nocturne.show(true,isHome,isHome?3:pos)
+  if(isHome){cancelAnimationFrame(frame);frame=0;last=0}
+ }
  function map(on){
+  document.querySelectorAll('.skyLinks button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.a===(homeOn()?'home':'allStars'))))
   flag('wholeSky',on)
   zoomBtn.textContent=on?'放大唱片':'全部星图'
   $('#pressing').inert=on;story.inert=on;atlas.inert=!on
@@ -138,7 +140,8 @@
   if(reduced.matches)pos=dest
   dirty=true;ask()
  }
- function enter(i=at<0?3:at,overview=false){
+ function enter(i=at<0?3:at,overview=false,isHome=false){
+  const fromHome=homeOn()
   closeBox()
   if(!skyOn()){
    restoreChat=chatOpen
@@ -149,23 +152,33 @@
    flag('stargazing',true);sky.inert=false;sky.setAttribute('aria-hidden','false')
    for(const e of all('#orbit,#guide,#station,#left'))e.inert=true
    pos=clampI(i);window.scrollTo(0,0)
-   measure();twinkle=0
+   measure()
   }
+  setMode(isHome)
+  if(isHome){
+   map(false)
+   if(!reduced.matches&&!fromHome&&!contains('frost'))hero.animate([{opacity:0},{opacity:1}],{duration:600})
+   return
+  }
+  if(fromHome)pos=clampI(i)
   map(overview);setDest(i,true);render()
-  if(!reduced.matches)sky.animate([{opacity:0,transform:'scale(1.11)'},{opacity:1,transform:'scale(1)'}],{duration:650,easing:'cubic-bezier(.22,.8,.15,1)'})
+  if(!reduced.matches)sky.animate([{opacity:0,transform:'scale(1.11)'},{opacity:1,transform:'scale(1)'}],{duration:650,delay:fromHome?190:0,fill:'backwards',easing:'cubic-bezier(.22,.8,.15,1)'})
  }
  function leave(){
   if(!skyOn())return
+  clearSky(false)
   flag('stargazing',false);flag('wholeSky',false);sky.inert=true;sky.setAttribute('aria-hidden','true')
   for(const e of all('#orbit,#guide,#station,#left'))e.inert=false
-  cancelAnimationFrame(frame);clearTimeout(hold);frame=0;last=0
+  flag('overture',false);hero.inert=true;hero.setAttribute('aria-hidden','true')
+  nocturne.show(false,false,pos)
+  cancelAnimationFrame(frame);clearTimeout(scrollEnd);frame=0;last=0;scrollSum=0;drag=null;earth.reframe()
   if(restoreChat&&!chatOpen)showChat(true)
   if(chatOpen&&contains('focused'))setFocus(false)
   window.scrollTo(0,0);earth.paint()
  }
  function hop(i){
   closeBox()
-  if(!skyOn()){enter(i);return}
+  if(!skyOn()||homeOn()){enter(i);return}
   map(false);setDest(i,true)
  }
  function wheel(e){
@@ -175,14 +188,20 @@
    if(performance.now()-prevWheel>190)scrollSum=0
    prevWheel=performance.now()
    scrollSum+=e.deltaY*(e.deltaMode===1?18:1)
-   if(scrollSum>42){scrollSum=0;enter()}
+   if(scrollSum>42){scrollSum=0;enter(3,false,true)}
    return
   }
   if(!e.target.closest('#stage')||pairParams.has('sample'))return
   e.preventDefault()
   const delta=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?300:1)
   const now=performance.now(),quietFor=now-prevWheel;prevWheel=now
-  if(now-stamp<570||!delta)return
+  if(now-stamp<490||!delta)return
+  if(homeOn()){
+   scrollSum=delta>0?(quietFor>210?0:scrollSum)+delta:0
+   if(scrollSum>=26){tactile.strike('tick');hop(0)}
+   return
+  }
+  if(!mapOn()&&dest===0&&pos===0&&delta<0&&quietFor>120){enter(3,false,true);return}
   if(mapOn())map(false)
   if((Math.abs(delta)>=50&&Number.isInteger(delta))||e.deltaMode){
    if(quietFor<57)return
@@ -224,20 +243,23 @@
  $('#stage').addEventListener('pointerdown',e=>{if(!drag)ignoreClick=false},true)
  document.addEventListener('keydown',e=>{
   if(modal.open||e.isComposing||e.target.matches('input,textarea')||!$('#quiet').hidden||e.ctrlKey||e.metaKey||e.altKey)return
-  if(e.key.toLowerCase()==='g'){if(skyOn())leave();else enter();return}
+  if(homeOn()&&e.key.toLowerCase()==='h'){if(!e.repeat)toggleSky();e.stopImmediatePropagation();return}
+  if(contains('unframed')&&e.key==='Escape'){clearSky(false);e.stopImmediatePropagation();return}
+  if(e.key.toLowerCase()==='g'){if(skyOn())leave();else enter(3,false,true);return}
   if(!skyOn())return
   if(e.key==='Escape'){
    if(!tv.hidden||!pearlPanel.hidden||chatOpen||contains('theater')||document.fullscreenElement)return
-   e.stopImmediatePropagation();if(mapOn())map(false);else leave()
+   e.stopImmediatePropagation();if(mapOn())map(false);else if(homeOn())leave();else enter(3,false,true)
   }else if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Home','End'].includes(e.key)){
    e.preventDefault()
+   if(homeOn()){hop(['End','ArrowLeft','ArrowUp'].includes(e.key)?N-1:0);return}
    hop(e.key==='Home'?0:e.key==='End'?N-1:Math.round(dest)+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1))
-  }else if(e.key==='-')map(true)
+  }else if(homeOn()){if(e.key==='-')enter(3,true);else if(e.key==='+'||e.key==='=')hop(0)}else if(e.key==='-')map(true)
   else if(e.key==='='||e.key==='+')map(false)
  },true)
 
  function shows(){
-  const n=findShow(at)
+  const n=at<0?-1:findShow(at)
   const choices=live.map((s,i)=>({s,i})).sort((a,b)=>(b.i===n)-(a.i===n))
   page('shows','Live · 十场演出','<h2>在场的声音</h2><p class="small">选择一场，在 YouTube 官方播放器里看。开始预览会暂停本机音乐。部分现场可能限制嵌入或地区。</p>'+choices.map(({s,i})=>{
    const related=rec.findIndex((v,k)=>findShow(k)===i)
@@ -283,20 +305,20 @@
  function introSky(){
   page('gloss','Long Distance · 星图导读','<h2>从低头的人，到一条银河</h2><p class="small">五段往事，十六张唱片与单曲。点年份去听它们的故事。</p>'+chapters.map(([index,year,txt,url,credit])=>'<div class="eraLine">'+btnSky('starGo',year,index)+'<p>'+txt+'</p>'+link(url,credit)+'</div>').join('')+'<div class="actions">'+btnSky('allStars','全部星图','','silver')+btnSky('starGo','从 1984 开始',0,'glass')+'</div>')
  }
- const keepHome=actions.home,keepCity=actions.city,keepProfile=actions.profile,keepArchive=actions.archive,keepInfo=actions.info
+ const keepCity=actions.city,keepProfile=actions.profile,keepArchive=actions.archive,keepInfo=actions.info
  Object.assign(actions,{
-  galaxy:()=>{if(skyOn())leave();else enter()},land:leave,
+  curtain:toggleSky,galaxy:()=>enter(3,false,true),land:leave,chronicle:()=>hop(0),
   starFull:fullscreen,starMap:()=>map(!mapOn()),gloss:introSky,allStars:()=>enter(at<0?3:at,true),
   earlier:()=>hop(Math.round(dest)-1),laterStar:()=>hop(Math.round(dest)+1),
   starGo:j=>hop(+j),dossier:j=>dossier(+j),skyTalk:j=>shareQuestion(+j),
   sleeveLink:j=>+j===at?dossier(+j):hop(+j),shows,livePick:showLive,
-  home:()=>{if(skyOn())leave();else keepHome()},
+  home:()=>enter(3,false,true),
   city:j=>{if(skyOn())leave();keepCity(j)},
-  archive:()=>{keepArchive();const h=$('.sheet h2');h.insertAdjacentHTML('beforebegin','<div class="archiveLinks">'+btnSky('gloss','盯鞋简史')+btnSky('allStars','星图档案')+btnSky('shows','Live 现场')+'</div>')},
+  archive:()=>{keepArchive();const h=box.querySelector('.sheet h2');h.insertAdjacentHTML('beforebegin','<div class="archiveLinks">'+btnSky('gloss','盯鞋简史')+btnSky('allStars','星图档案')+btnSky('shows','Live 现场')+'</div>')},
   profile:()=>{keepProfile();$('.studioLink').insertAdjacentHTML('beforebegin',btnSky('allStars',icon('horizon')+'银河 · 盯鞋音乐史','','row'))},
   info:()=>{
    keepInfo();const k=rec.findIndex(r=>r.artist===here().band)
-   if(k!==-1)$('.sheet .actions').insertAdjacentHTML('beforebegin',btnSky('starGo',tile(k)+'<span><small>银河 · '+rec[k].year+'</small><b>'+esc(rec[k].artist)+'　/　'+esc(rec[k].record)+'</b></span>',k,'row'))
+   if(k!==-1)box.querySelector('.sheet .actions').insertAdjacentHTML('beforebegin',btnSky('starGo',tile(k)+'<span><small>银河 · '+rec[k].year+'</small><b>'+esc(rec[k].artist)+'　/　'+esc(rec[k].record)+'</b></span>',k,'row'))
   }
  })
  $('#indexName').dataset.a='sourceIndex';actions.sourceIndex=()=>dossier(at)
@@ -306,7 +328,7 @@
  const span=e=>Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY)
  stage.addEventListener('touchstart',e=>{
   if(e.touches.length!==2||modal.open||e.target.closest('.window,#atlas,.bar'))return
-  pinch={distance:span(e),done:false};drag=null;earth.stop?.()
+  pinch={distance:span(e),done:false};drag=null;nocturne.cancel();earth.stop?.()
  },{passive:true})
  stage.addEventListener('touchmove',e=>{
   if(!pinch||e.touches.length!==2)return
@@ -315,18 +337,23 @@
   const d=span(e)-pinch.distance
   if(Math.abs(d)<47)return
   pinch.done=true;tactile.strike()
-  if(skyOn()){if(d<0)map(true);else if(mapOn())map(false);else leave()}
-  else if(d<0){if(contains('horizon'))setView(false);else enter()}
+  if(homeOn()){if(d<0)enter(3,true);else hop(0)}
+  else if(skyOn()){if(d<0)map(true);else if(mapOn())map(false);else enter(3,false,true)}
+  else if(d<0){if(contains('horizon'))setView(false);else enter(3,false,true)}
   else if(!contains('horizon'))setView(true)
  },{passive:false})
  const endPinch=e=>{if(!e.touches.length)pinch=null}
  stage.addEventListener('touchend',endPinch);stage.addEventListener('touchcancel',endPinch)
  const oldLayout=actions.layout;actions.layout=()=>{leave();oldLayout()}
  const oldNight=actions.night;actions.night=()=>{if(skyOn())leave();oldNight()}
- if(initialView==='galaxy'||initialView==='stars')enter(Number.isInteger(historyIndex)?clampI(historyIndex):3,initialView==='stars')
+ if(pairParams.get('pair')!=='1'){
+  if(initialView==='galaxy'||initialView==='stars')enter(Number.isInteger(historyIndex)?clampI(historyIndex):3,initialView==='stars')
+  else if(initialView==='sky'||(!pairParams.has('view')&&!pairParams.has('sample')))enter(3,false,true)
+ }
+ flag('frost',false)
  if(pairParams.has('sample')&&parent!==window)window.addEventListener('message',e=>{
   if(e.origin!==location.origin||e.source!==parent)return
-  if(e.data==='galaxy')enter(3);else if(['globe','horizon','pearl','lounge','night'].includes(e.data))leave()
+  if(e.data==='sky')enter(3,false,true);else if(e.data==='galaxy')enter(3);else if(['globe','horizon','pearl','lounge','night'].includes(e.data))leave()
  })
 })()
 

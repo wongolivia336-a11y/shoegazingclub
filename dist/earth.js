@@ -6,7 +6,7 @@ function makeEarth(root,cities,onPick){
  const radio=document.querySelector('.radio'),left=document.querySelector('.left'),roller=document.querySelector('#roller')
  const horizon=()=>document.body.classList.contains('horizon'),lift=Math.asin(.18/.49)/rad
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- let lon=151,lat=18,sel=0,drag=null,land=new Float32Array(),raf=0
+ let sparks=new Float32Array(),lon=151,lat=18,sel=0,drag=null,land=new Float32Array(),raf=0
  let turn=null,rolling=false,ticks=0,width=0,limit=1,half=false,night=false,drawDots=null
  const clamp=(n,min,max)=>Math.max(min,Math.min(n,max))
  const norm=t=>((t%360)+540)%360-180
@@ -26,7 +26,9 @@ function makeEarth(root,cities,onPick){
       if(alpha[4*(Math.floor((1-i*step/pi)*z.height)*z.width+Math.floor(k*z.width))+3]>98) xyz.push(sin(t)*co,si,cos(t)*co)
     }
    }
-   land=new Float32Array(xyz);drawDots=makeDots();paint()
+   land=new Float32Array(xyz)
+   sparks=Float32Array.from({length:land.length/3},(_,i)=>.26+.85*(((Math.imul(i+4033,1913544691)>>>0)%7907)/7907)**2)
+   drawDots=makeDots();paint()
  };map.src='land.png'
  // Keep the unit sphere resident on the GPU. The detached canvas is copied
  // immediately, so compositing, the grid and the CPU fallback use the same layer.
@@ -43,6 +45,8 @@ function makeEarth(root,cities,onPick){
     }
     attach(gl.VERTEX_SHADER,`attribute vec3 position;
       uniform vec4 rot;
+      uniform float nocturne;
+      varying mediump float energy;
       uniform float radius;
       varying mediump vec2 point;
       void main(){
@@ -50,22 +54,25 @@ function makeEarth(root,cities,onPick){
         float z=h*rot.w+position.y*rot.z;
         vec2 xy=vec2(position.x*rot.y-position.z*rot.x,position.y*rot.w-h*rot.z);
         gl_Position=vec4(z>0.015 ? xy*0.98 : vec2(2.0),0.0,1.0);
-        float side=radius*0.008*(0.56+0.53*z);
+        float seed=fract(dot(position,vec3(234.27,71.56,127.87)));
+      energy=mix(1.0,.53+.65*seed,nocturne);
+      float side=radius*0.008*(0.56+0.53*z)*mix(1.0,.29+.86*seed*seed,nocturne);
         gl_PointSize=ceil(side+2.0);
         point=vec2(side,gl_PointSize);
       }`)
     attach(gl.FRAGMENT_SHADER,`precision mediump float;
       uniform vec3 ink;
+      varying mediump float energy;
       varying mediump vec2 point;
       void main(){
         vec2 coverage=clamp(0.5+0.5*point.x-abs(gl_PointCoord-0.5)*point.y,0.0,1.0);
-        gl_FragColor=vec4(ink,0.76*coverage.x*coverage.y);
+        gl_FragColor=vec4(ink,0.76*coverage.x*coverage.y*energy);
       }`)
     gl.linkProgram(program)
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null
     gl.useProgram(program)
     const attr=gl.getAttribLocation(program,'position'),rot=gl.getUniformLocation(program,'rot')
-    const radius=gl.getUniformLocation(program,'radius'),ink=gl.getUniformLocation(program,'ink')
+    const nocturne=gl.getUniformLocation(program,'nocturne'),radius=gl.getUniformLocation(program,'radius'),ink=gl.getUniformLocation(program,'ink')
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
     gl.bufferData(gl.ARRAY_BUFFER,land,gl.STATIC_DRAW)
     gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,3,gl.FLOAT,false,0,0)
@@ -74,7 +81,8 @@ function makeEarth(root,cities,onPick){
     return (sz,r,a,b,u,v)=>{
      if(layer.width!==sz){layer.width=layer.height=sz;gl.viewport(0,0,sz,sz);gl.uniform1f(radius,r)}
      gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(rot,a,b,u,v)
-     if(night)gl.uniform3f(ink,192/255,193/255,254/255)
+     gl.uniform1f(nocturne,night?1:0)
+     if(night)gl.uniform3f(ink,.82,.87,1)
      else gl.uniform3f(ink,52/255,61/255,136/255)
      gl.drawArrays(gl.POINTS,0,land.length/3);ctx.drawImage(layer,0,0)
     }
@@ -93,7 +101,7 @@ function makeEarth(root,cities,onPick){
  for(let i=-180;i<180;i+=20)gridLine(true,i*rad)
  for(let i=-80;i<90;i+=20)gridLine(false,i*rad)
  function drawGrid(c,r,a,b,u,v){
-   ctx.lineWidth=Math.max(.85,r/360);ctx.strokeStyle='rgba(255,253,255,.66)';ctx.beginPath()
+   ctx.lineWidth=Math.max(.85,r/360);ctx.strokeStyle=night?'rgba(191,212,255,.22)':'rgba(255,253,255,.66)';ctx.beginPath()
    for(const line of grid){
     let connected=false
     for(let k=0;k<line.length;k+=3){
@@ -107,12 +115,12 @@ function makeEarth(root,cities,onPick){
    ctx.stroke()
  }
  function dots2D(c,r,a,b,u,v){
-   ctx.fillStyle=night?'rgba(192,193,254,.76)':'rgba(52,61,136,.76)'
+   ctx.fillStyle=night?'rgba(207,220,255,.79)':'rgba(52,61,136,.76)'
    const s=r*.008
    for(let k=0;k<land.length;k+=3){
     const h=land[k]*a+land[k+2]*b,z=h*v+land[k+1]*u;if(z<=.015)continue
     const x=(land[k]*b-land[k+2]*a)*r,y=(h*u-land[k+1]*v)*r
-    const size=s*(.56+.53*z)
+    const size=s*(.56+.53*z)*(night?sparks[k/3]:1)
     ctx.fillRect(c+x-size/2,c+y-size/2,size,size)
    }
  }

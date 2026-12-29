@@ -68,7 +68,7 @@ function page(m,title,inner,cls=''){
  if(!$('#video').hidden)hideVideo()
  if(box.contains($('#toast')))document.body.append($('#toast'));mode=m;box.className=cls;box.innerHTML='<div class="bar"><i class="jewel"></i><span>'+title+'</span><button class="x" data-a="close" aria-label="关闭">×</button></div><div class="sheet">'+inner+'</div>'
  if(!modal.open)modal.showModal()
- $('.sheet').scrollTop=0
+ box.querySelector('.sheet').scrollTop=0
 }
 function closeBox(){mode='';clearInterval(countTimer);if(modal.open)modal.close()}
 modal.addEventListener('cancel',()=>{mode='';clearInterval(countTimer)})
@@ -133,7 +133,7 @@ document.addEventListener('drop',e=>{e.preventDefault();dragDepth=0;$('#drop').h
 function loadSong(){
  audio.src=song().src;audio.volume=volume;audio.load();refreshPearl()
  $('#artwork').style.cssText=artstyle(song().art);$('#title').textContent=song().title;$('#artist').textContent=song().artist
- $('#quietName').textContent=song().title;$('#seek').max=song().duration||0;$('#seek').value=0;syncTime();updatePlay();refreshMarks();renderChat()
+ $('#tune').textContent=song().title;$('#quietName').textContent=song().title;$('#seek').max=song().duration||0;$('#seek').value=0;syncTime();updatePlay();refreshMarks();renderChat()
 }
 function play(){
  if(!$('#video').hidden)hideVideo()
@@ -156,10 +156,12 @@ let lastTrack='',lastTick=0;function syncTime(){
  lastTrack=song().key;lastTick=t
  $('#total').textContent=fmt(duration);$('#elapsed').textContent=fmt(t)
  $('#seek').max=duration;$('#seek').value=t;$('#seek').style.setProperty('--prog',(duration?t*100/duration:0)+'%')
+ $('#freqSeek').max=duration;$('#freqSeek').value=t;$('#counter').textContent=fmt(t)
+ $('#freqBars').style.setProperty('--played',(duration?t*100/duration:0)+'%')
  if($('#pearlTime'))$('#pearlTime').textContent=fmt(t)+' / '+fmt(duration)
  $('.noteLink').textContent=$('#video').hidden?'把一句话留在 '+fmt(t):'给这支视频留一句话'
 }
-$('#seek').oninput=e=>{audio.currentTime=+e.target.value;syncTime()}
+$('#freqSeek').oninput=$('#seek').oninput=e=>{audio.currentTime=+e.target.value;syncTime()}
 audio.ontimeupdate=syncTime;audio.onloadedmetadata=()=>{song().duration=audio.duration;syncTime();refreshMarks()}
 audio.onpause=audio.onplaying=audio.onplay=updatePlay
 audio.onended=()=>{if(current+1<queue.length)switchTo(current+1,true);else updatePlay()}
@@ -437,7 +439,7 @@ function stepTrack(d){
 }
 function toggleChat(){if(session===null&&!peer&&!chatOpen){showChat(true)}else showChat(!chatOpen)}
 const actions={
- close:closeBox,world,archive,night:()=>night(!document.body.classList.contains('midnight')),profile,quiet,pearl,lounge:toggleChat,chatOnly:()=>startRoom(sel,false),
+ close:closeBox,world,archive,night:()=>{const dark=!document.body.classList.contains('midnight');night(dark);if(!pairParams.has('sample'))save('orbitLights',dark)},profile,quiet,pearl,lounge:toggleChat,chatOnly:()=>startRoom(sel,false),
  home:()=>{resetLayout();earth.focus(0)},
  mini:()=>{mini=!mini;$('.radio').hidden=mini;$('#showRadio').hidden=!mini;$('#showRadio').textContent=here().city+' · '+here().name;earth.paint()},
  info:()=>page('info','On air · 乐迷选曲',intro(here())+'<p class="small">模拟乐迷 · '+here().cn+'<br>你可以选择本地文件，或用站内原创曲体验共听。</p><div class="actions">'+btn('chatOnly','聊聊')+btn('listen','一起听歌','glass')+'</div>'),
@@ -481,6 +483,7 @@ document.addEventListener('keydown',e=>{
  if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.repeat){if(e.code==='KeyF')actions.full();if(e.code==='KeyH')actions.focus()}
 })
 window.addEventListener('storage',e=>{if(e.key==='ld.notes'){notes=read('notes',[]);refreshMarks();if(mode==='archive')archive()}})
-$('#user').textContent=name;fanUI(0);earth=makeEarth($('#surface'),fans,fanUI);night(read('night',false));loadSong()
+$('#user').textContent=name;fanUI(0);earth=makeEarth($('#surface'),fans,fanUI);const fromGalaxy=!pairParams.has('view')||['sky','galaxy','stars'].includes(pairParams.get('view'))
+night(fromGalaxy?read('orbitLights',true):read('night',false));loadSong()
 if(pairParams.get('pair')==='1'){name=name==='oli'?'umi':name+' ②';$('#user').textContent=name;pairPage()}
 

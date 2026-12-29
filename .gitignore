@@ -23,3 +23,10 @@ node_modules/
 *.aac
 *.opus
 !dist/snow.mp3
+
+# Blender backups and intermediate exposures
+*.blend[0-9]*
+studio/shell.bin
+studio/exposure
+/lane.ppm
+/veil.ppm

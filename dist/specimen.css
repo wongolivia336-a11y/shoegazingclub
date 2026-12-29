@@ -56,3 +56,4 @@
 @media print{.get,#open{display:none}.plate{break-inside:avoid}.lab{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 @media(max-width:510px){.switches{flex-wrap:wrap}.views{min-width:100%}.switches a{margin-left:auto}.views button{font-size:13px;padding-inline:3px}}
+.twoplates{display:grid;grid-template-columns:16fr 9fr;gap:1%}.twoplates img{width:100%;display:block}.switches .views{flex-wrap:wrap}

@@ -1,21 +1,41 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fcf5f1"><title>Long Distance — Shoegaze Listening Club</title>
-<link rel="icon" href="ld.svg"><link rel="preload" as="image" href="globe.webp"><link rel="stylesheet" href="club.css"><link rel="stylesheet" href="aqua.css"><link rel="stylesheet" href="galaxy.css"><link rel="prefetch" href="stardust.webp"><link rel="prefetch" href="impressions.webp">
-</head><body>
-<div id="club"><div id="cosmos" aria-hidden="true"><div id="stardust"></div><canvas id="particles"></canvas></div>
+<meta name="theme-color" content="#05060b"><title>Long Distance — Shoegaze Listening Club</title>
+<link rel="icon" href="orbital.svg"><link rel="preload" as="image" href="lane.webp"><link rel="stylesheet" href="club.css"><link rel="stylesheet" href="aqua.css"><link rel="stylesheet" href="galaxy.css"><link rel="stylesheet" href="nightfall.css"><link rel="prefetch" href="impressions.webp">
+</head><body class="frost">
+<div id="club"><div id="cosmos" aria-hidden="true"><div id="stardust"></div><div id="occult"></div><div id="afterglow"></div><canvas id="particles"></canvas></div>
 <header>
 <nav class="navl"><button class="logo" data-a="home" aria-label="Long Distance"><img src="ld.svg" alt=""></button><button data-a="world" title="世界与城市">World</button><button data-a="galaxy" class="gNav" title="银河 · 探索盯鞋音乐史">Galaxy</button><button data-a="archive" title="歌曲与时间旁注">Archive</button></nav>
 <button class="word" data-a="home">Long Distance<small>SHOEGAZE LISTENING CLUB</small></button>
 <nav class="navr"><button data-a="lounge" id="loungelink" title="共听休息厅">Lounge<i hidden></i></button><button data-a="night" id="night" aria-label="切换深夜模式"></button><button data-a="profile" class="user"><i class="led"></i><span id="user">oli</span></button></nav>
 </header>
+<div id="mast">
+<button data-a="home" class="observatory" title="Long Distance · 银河首页" aria-label="Long Distance · 银河首页"><img alt="" src="orbital.svg"></button>
+<div class="skyLinks" role="navigation" aria-label="Long Distance">
+<button data-a="home">银河</button><button data-a="land">地球村</button><button data-a="allStars">唱片档案</button><button data-a="shows">Live<span> 现场</span></button>
+</div>
+<div class="skyControl">
+<button data-a="lounge" aria-label="乐迷聊天" title="乐迷聊天"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M4.7 17A9.3 8.4 0 1 1 10 20.1l-6.2 1.3z" stroke-linejoin="round"/><path stroke-width="2.1" stroke-linecap="round" d="M8.3 11.8h.1m3.7 0h.1m3.7 0h.1"/></svg><span>共听室</span></button>
+<button id="curtain" data-a="curtain" title="隐藏界面 · H" aria-label="隐藏界面" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M1.8 12Q12-3 22.2 12 12 27 1.8 12Z"/><circle cx="12" cy="12" r="3.45"/></svg></button>
+<button data-a="starFull" data-i="full" title="全屏 · F" aria-label="全屏"></button>
+</div>
+</div>
 <main id="stage">
+<section id="overture" aria-label="银河 · 拖动星尘球，滚动探索音乐史" aria-hidden="true" inert>
+<div id="tide" aria-label="拖动旋转星尘球，双击隐藏界面"></div>
+<h1 id="logotype"><button data-a="chronicle" title="探索盯鞋音乐史" aria-label="Long Distance · Shoegaze Listening Club · 进入时间线">
+<span id="wordmark" aria-hidden="true">Long Distance</span>
+<span id="submark" aria-hidden="true">SHOEGAZE LISTENING CLUB</span>
+</button></h1>
+<div id="signals" role="navigation" aria-label="乐队星标"></div>
+<button data-a="chronicle" id="journey"><span><b>滚动探索</b><em>上滑探索</em> <i></i>1984 — 2024</span><u></u></button>
+</section>
 <section id="galaxy" aria-label="Shoegazing · 音乐史星图" aria-hidden="true" inert>
 <div id="skyTools">
-<div><button data-a="land"><span data-i="globe"></span>回地球</button>
+<div><button data-a="home"><img src="orbital.svg" alt="" width="24">回银河</button>
 <button data-a="starMap" id="mapToggle">全部星图</button></div>
 <button id="skySeries" data-a="gloss">SHOEGAZING　 /　 1984—2024</button>
-<div><button data-a="shows"><span data-i="video"></span>Live 现场</button><button data-a="starFull" aria-label="切换星空全屏" data-i="full"></button></div>
+<div><button data-a="gloss">星图导读</button></div>
 </div>
 <div id="universe">
 <div id="pressing"><div id="trails"></div><div id="flights"></div></div>
@@ -54,7 +74,19 @@
 <button data-a="touch" aria-label="手感与声音" title="手感与声音" data-i="touch"></button>
 <button data-a="full" aria-label="全屏" title="全屏 · F" data-i="full"></button></div>
 </main>
-<footer>
+<div id="receiver">
+<div class="transport">
+<button class="play" data-a="play" aria-label="播放"></button>
+<div><button data-a="pearl" title="打开随身听" id="tune"></button>
+<div class="frequency"><div id="freqBars" aria-hidden="true"></div><input id="freqSeek" type="range" min="0" max="105" value="0" step=".05" aria-label="播放进度"><time id="counter">0:00</time></div></div>
+<button data-a="queue" data-i="queue" aria-label="播放列表" title="播放列表"></button>
+</div>
+<div class="postscript">
+<button data-a="add" title="导入音乐" aria-label="导入音乐"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M12 4v16M4 12h16"/></svg><span>导入音乐</span></button>
+<button data-a="note" title="把一句话留在这首歌里" aria-label="留在歌里"><i data-i="write"></i><span>留在歌里</span></button>
+<button data-a="archive" title="我的旁注" aria-label="我的旁注"><svg width="20" height="20" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" viewBox="0 0 24 24" fill="none"><path d="M5.5 3.5h13v17L12 16l-6.5 4.5z"/></svg></button>
+</div>
+</div><footer>
 <div class="inputs"><button class="import" data-a="add"><span data-i="folder"></span>导入音乐</button><button id="videoLink" data-a="video" title="粘贴 YouTube 链接"><span data-i="video"></span>YouTube</button></div>
 <section class="dock" id="dock">
 <button class="songIcon" data-a="pearl" title="打开转轮随身听"><i class="cover" id="artwork"></i><span><b id="title"></b><em id="artist"></em></span></button>
@@ -75,6 +107,7 @@
 <dialog id="modal" aria-label="Long Distance"><div id="box"></div></dialog>
 <div id="toast" role="status"></div><div id="drop" hidden>松开，把歌放进随身听</div>
 <div id="quiet" hidden><span>LD　/　HOLD</span><div id="quietName"></div><div><button class="play" data-a="play"></button><button data-a="quiet">唤回界面</button></div></div>
+<noscript><div>请允许 JavaScript 以转动星尘球和地球仪。</div></noscript>
 <script src="earth.js"></script><script src="link.js"></script><script src="feel.js"></script><script src="club.js"></script><script src="studio-controls.js"></script>
-<script src="constellations.js"></script><script src="live-links.js"></script><script src="prompts.js"></script><script src="sky.js"></script>
+<script src="constellations.js"></script><script src="live-links.js"></script><script src="prompts.js"></script><script src="noctiluca.js"></script><script src="sky.js"></script>
 </body></html>

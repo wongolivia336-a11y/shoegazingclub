@@ -18,10 +18,12 @@ function setFocus(on){
 }
 function syncFullscreen(){
  const isFull=!!(document.fullscreenElement||document.webkitFullscreenElement)||contains('theater')
- const b=$('[data-a=full]')
+ for(const b of all('[data-a=full],[data-a=starFull]')){
  b.title=(isFull?'退出全屏':'全屏')+' · F'
  b.setAttribute('aria-label',isFull?'退出全屏':'全屏')
- b.innerHTML=icon(isFull?'shrink':'full');reflow()
+ b.innerHTML=icon(isFull?'shrink':'full')
+ }
+ reflow()
 }
 async function fullscreen(){
  try{

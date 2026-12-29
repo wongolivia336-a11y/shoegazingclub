@@ -1,0 +1,336 @@
+/* Noctiluca. All geometry is relative to the optical centre of the viewport. */
+@font-face{font-family:Starlight;src:url(starlight.ttf);font-display:swap}
+#mast,#receiver,#overture{display:none}
+.stargazing header,.stargazing footer,.overture #galaxy{display:none}
+body.stargazing #club{
+ --sans:Starlight,Arial,"PingFang SC","Microsoft Yahei",sans-serif;
+ --silk:#f2f4ff;--hush:#bec5d8;--ink:var(--silk);--muted:var(--hush);
+ --r:min(29.7dvh,29vw);--margin:clamp(24px,3.25vw,84px);
+ --band:clamp(68px,11dvh,108px);--paper:#03040a;--rule:#cfdffe2b;
+ height:100dvh;min-height:0;overflow:hidden;padding:0 var(--margin);
+ grid-template-rows:var(--band) minmax(0,1fr) var(--band);background:#03040a;
+ color:var(--ink)
+}
+body.overture #club{--band:clamp(75px,12.3dvh,140px)}
+.stargazing #cosmos{background:#03040a;isolation:isolate;transition:none}
+#cosmos #stardust{
+ inset:-5%;width:110%;height:110%;background:url(lane.webp) center/cover no-repeat;
+ will-change:transform;transform-origin:center;opacity:.42;transition:opacity .75s
+}
+.overture #cosmos #stardust{opacity:1}
+#occult,#afterglow{
+ position:absolute;top:50%;left:50%;width:calc(var(--r)*2.745);aspect-ratio:1;translate:-50% -50%;
+ opacity:0;will-change:transform,opacity
+}
+#occult{background:radial-gradient(closest-side,#020309 5%,#03050af7 45%,#03040bd1 59%,#15192c66 74%,transparent 97%)}
+#afterglow{background:url(veil.webp) center/contain no-repeat;mix-blend-mode:screen}
+.overture #occult,.overture #afterglow{opacity:1}
+#cosmos #particles{mix-blend-mode:screen;opacity:1}
+#cosmos:after{content:"";position:absolute;inset:0;background:linear-gradient(#03040a9e,transparent 19%,transparent 80%,#03040acc),radial-gradient(100% 83%,transparent 48%,#0004)}
+.stargazing:not(.overture) #cosmos:after{background:linear-gradient(90deg,#03050ac4 0%,#03040a8a 35%,transparent 73%),linear-gradient(#03040aba 8%,transparent 34%,transparent 66%,#03040ac4 92%)}
+.wholeSky #cosmos{opacity:.6}
+
+.stargazing #mast,.stargazing #receiver{
+ position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;
+ font:14px var(--sans);user-select:none;line-height:1.35;pointer-events:none
+}
+#mast button,#receiver button,.frequency{pointer-events:auto}
+#mast button,#receiver button:not(.play){display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 0;min-height:36px;transition:color .3s,text-shadow .3s}
+#mast button:hover,#receiver button:not(.play):hover{color:white;text-shadow:0 0 13px #c0cfff}
+#mast .observatory{width:clamp(54px,4.6vw,82px)}
+.observatory img{width:100%;transition:transform .6s cubic-bezier(.2,.8,.3,1)}
+.observatory:hover img{transform:rotate(-23deg)}
+.skyLinks,.skyControl,.transport,.postscript{display:flex;align-items:center}
+.skyLinks{position:absolute;left:50%;translate:-50% 0;gap:clamp(25px,3.3vw,68px);white-space:nowrap}
+#mast .skyLinks button{letter-spacing:.08em;color:#c7cbd6;position:relative;gap:4px}
+#mast .skyLinks button:hover,#mast .skyLinks button[aria-current=true]{color:white}
+.skyLinks button[aria-current=true]:after{content:"";position:absolute;top:100%;left:calc(50% - 2px);border-radius:100%;width:4px;height:4px;background:white;box-shadow:0 0 7px 1px #bbd4ff}
+.skyControl,.postscript{gap:clamp(19px,2vw,48px)}
+.skyControl svg,.postscript .ico{width:20px;height:20px}
+.skyControl [data-a=starFull] svg{width:18px;height:18px}
+.chatting .skyControl [data-a=lounge]{color:#c0cfee}
+.transport{gap:15px}
+.transport>div{width:clamp(155px,12vw,220px)}
+#receiver .play{width:45px;height:45px;color:white;border:1px solid #e6edffb0;background:#10102042;box-shadow:none;transition:background .22s,color .22s}
+#receiver .play:hover{background:white;color:black}
+#receiver .play svg{width:17px;height:17px}
+#receiver #tune{max-width:100%;display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:left;font:15px var(--sans);padding:0;min-height:22px}
+.frequency{display:flex;align-items:center;position:relative;gap:11px;height:21px}
+.frequency time{font:12px/1 var(--mono);color:#bbc1d3}
+#freqBars{flex:1;display:flex;align-items:center;justify-content:space-between;height:17px;background:linear-gradient(to right,#f6f9ff var(--played,0%),#9da7c0a8 var(--played,0%));mask-image:var(--wave);mask-size:100% 100%}
+#freqSeek{position:absolute;left:0;top:0;width:calc(100% - 39px);height:100%;appearance:none;opacity:0;cursor:pointer;margin:0}
+.frequency:focus-within{outline:1px dotted #fff;outline-offset:2px}
+.transport [data-a=queue]{color:#c5cad9}
+.postscript button:last-child{opacity:.89}
+.overture #overture{display:block;position:absolute;inset:0;z-index:3;touch-action:none;user-select:none}
+#tide{position:absolute;inset:0 calc(-1 * var(--margin));cursor:grab}
+#tide:active{cursor:grabbing}
+#logotype{position:absolute;left:50%;top:50%;translate:-50% -50%;width:max-content;font:400 clamp(42px, min(6vw,9.5dvh),160px)/1 var(--sans);text-align:center;pointer-events:none}
+#logotype button{font:inherit;display:block;cursor:zoom-in;color:#fcfdff;pointer-events:auto;outline-offset:10px}
+#wordmark{display:block;letter-spacing:-.066em;padding-right:.056em;white-space:nowrap;text-shadow:0 0 12px #030511be,0 0 24px #0305119c}
+#wordmark span,#submark span{display:inline-block;will-change:transform}
+#submark{display:block;color:#d9deea;margin:1.38em auto 0;font:400 clamp(12px, min(.96vw,1.74dvh),20px)/1 var(--sans);letter-spacing:.34em;padding-left:.34em}
+#signals{position:absolute;inset:0;pointer-events:none}
+.signal{position:absolute;left:var(--x);top:var(--y);display:flex;flex-direction:column;text-align:left;justify-content:center;
+ gap:1px;pointer-events:auto;font:400 15px/1.33 var(--sans);padding:12px 12px 12px 26px;white-space:nowrap;
+ translate:0 -50%;text-shadow:0 1px 7px #020417,0 0 13px #030412;will-change:transform}
+.signal small{font:12px/1.55 var(--mono);color:#c6cbdc}
+.signal i{position:absolute;left:0;top:50%;translate:-50% -50%;width:6px;height:6px;border-radius:50%;background:white;box-shadow:0 0 3px 1px #fff,0 0 11px 3px #cadcffb0,0 0 30px 6px #abbcff66}
+.signal i:before,.signal i:after{position:absolute;content:"";inset:-10px;border:1px solid #eaf3ff69;border-radius:100%;transition:transform .5s,opacity .4s}
+.signal i:after{inset:-13px;opacity:0}
+.signal:hover i:before,.signal:focus-visible i:before{transform:scale(1.58);opacity:.32}
+.signal:hover i:after,.signal:focus-visible i:after{transform:scale(.32);opacity:1}
+.signal b{font-weight:400;transition:letter-spacing .5s}
+.signal:hover b,.signal:focus-visible b{letter-spacing:.075em}
+.signal:nth-child(1){--x:16%;--y:26%}
+.signal:nth-child(2){--x:9%;--y:86%}
+.signal:nth-child(3){--x:74.5%;--y:12%}
+.signal:nth-child(4){--x:79%;--y:68%}
+#journey{position:absolute;left:50%;translate:-50% 0;top:calc(100% - 5px);padding:4px 18px 12px;font:12px var(--mono);letter-spacing:.075em;color:#d8dcea;display:grid;gap:13px;justify-items:center;z-index:6}
+#journey span{display:flex;align-items:center;white-space:nowrap}
+#journey b,#journey em{font:13px var(--sans);letter-spacing:.14em}
+#journey em{display:none}
+#journey i{height:1px;width:18px;background:#9298ab;margin:0 12px}
+#journey u{width:1px;height:clamp(23px,4.3dvh,66px);background:#f9fcff32;overflow:hidden}
+#journey u:after{content:"";display:block;width:100%;height:68%;background:linear-gradient(transparent,white);animation:trail 2.5s infinite cubic-bezier(.39,.16,.45,.84)}
+@keyframes trail{from{transform:translateY(-100%)}to{transform:translateY(158%)}}
+#journey:hover{color:white}
+.stargazing #galaxy{grid-template-rows:46px minmax(0,1fr) clamp(56px,8.6dvh,88px) 27px}
+#skyTools #skySeries{font-size:13px;letter-spacing:.16em;color:#b7bfd7}
+#skyTools #skySeries:after{display:none}
+#skyTools button,.era,.skyFoot,.skyFoot button{color:#c8cdde}
+#skyTools button:hover,.era:hover,.skyFoot button:hover,.ghostSky:hover{color:white}
+#skyText .yearBig{color:#eff2ff}
+#skyText h1,.starRow b{font-family:var(--sans);letter-spacing:-.035em;font-weight:400;color:white}
+#skyText p{color:#d4d8e3;font-family:var(--sans);font-size:clamp(15px,1.1vw,19px)}
+#skyText .recordTitle{color:#c8ccdc}
+.storyActs .glass{border:1px solid #e9ebf4a6;background:#e2ecff12;box-shadow:none;border-radius:32px;color:white;text-shadow:none;font:14px var(--sans);height:42px}
+.storyActs .glass:hover{background:white;color:#03040b}
+#stellarBar>button{background:transparent;box-shadow:none}
+#years button[aria-current=true] i,#years button:hover i{box-shadow:0 0 14px 2px #c2d6ff}
+#years button[aria-current=true] time{color:white}
+#years button[aria-current=true] i:before{border-color:#cfdcff}
+#trails:before,#trails:after{opacity:.55}
+#skyTools>div{gap:22px}
+@media(max-width:1060px){
+ .signal:nth-child(1){--x:10%;--y:17%}
+ .signal:nth-child(2){--x:6%;--y:84%}
+ .signal:nth-child(3){--x:76%;--y:9%}
+ .signal:nth-child(4){--x:76%;--y:76%}
+ #logotype{font-size:min(7vw,8.8dvh)}
+ #journey b{font-size:12px}
+ .transport [data-a=queue]{display:none!important}
+ .postscript{gap:18px}
+}
+@media(max-width:900px){
+ #receiver .postscript span,.skyControl span{display:none}
+ #receiver .postscript button,#mast .skyControl button{width:32px}
+ .postscript,.skyControl{gap:13px}
+ .signal{font-size:14px}
+}
+@media(max-width:760px){
+ body.stargazing #club,body.overture #club,body.stargazing.theater #club,body.stargazing:not(.theater) #club{
+ --margin:5vw;--band:clamp(68px,9dvh,85px);--r:min(39vw,26dvh);
+ grid-template-rows:var(--band) minmax(0,1fr) var(--band);padding:0 var(--margin)
+ }
+ #mast .observatory{width:39px}
+ .skyLinks{gap:4.3vw;left:48%}
+ #mast .skyLinks button{font-size:14px;letter-spacing:0}
+ #mast .skyLinks span,.skyControl [data-a=starFull]{display:none}
+ #mast .skyControl button{width:30px}
+ #logotype{font-size:min(11.15vw,7.85dvh)}
+ #submark{font-size:clamp(10px,2.55vw,14px);letter-spacing:.25em}
+ #cosmos #stardust{inset:-15%;width:130%;height:130%;background-size:100% 82%;transform-origin:50% 50%;rotate:-19deg;mask-image:linear-gradient(transparent 7%,black 23% 76%,transparent 93%)}
+ .signal{padding-left:17px;gap:0;font-size:14px}
+ .signal i{width:4px;height:4px}
+ .signal i:before{inset:-7px}
+ .signal:nth-child(1){--x:9%;--y:14%}
+ .signal:nth-child(2){--x:5%;--y:78%}
+ .signal:nth-child(3){--x:71%;--y:7%}
+ .signal:nth-child(4){--x:65%;--y:83%}
+ #journey{top:auto;bottom:0;gap:8px}
+ #journey u{height:2.75dvh}
+ #journey b{display:none}
+ #journey em{display:inline}
+ #receiver .play{height:38px;width:38px}
+ .transport{gap:11px}
+ .transport>div{width:clamp(110px,34vw,180px)}
+ #receiver #tune{font-size:14px}
+ .postscript{gap:6px}
+ #receiver{padding-bottom:env(safe-area-inset-bottom)}
+ #skyTools>div{gap:12px}
+ #skyTools button{font-size:13px}
+ #skyTools #skySeries{display:none}
+ .stargazing #galaxy{grid-template-rows:38px minmax(0,1fr) 48px 24px}
+ .stargazing #skyText p{font-size:15px;line-height:1.55}
+ #skyText .storyActs{margin-top:10px}
+ .storyActs .glass{height:36px;padding:4px 16px}
+}
+@media(max-aspect-ratio:3/4){
+ #cosmos #stardust{width:max(125vw,100dvh);height:100vw;inset:50% auto auto 50%;translate:-50% -50%;rotate:-50deg;background-size:100% 100%;mask-image:radial-gradient(closest-side,#000 70%,transparent 100%)}
+}
+@media(max-width:550px){
+ .signal:nth-child(3){--x:67%}
+ .signal:nth-child(4){--x:64%}
+}
+@media(max-width:400px){
+ .skyLinks{gap:3.6vw;left:49%}
+ #mast .skyLinks button{font-size:13px}
+ .signal{font-size:13px}
+ .signal:nth-child(4){--x:59%}
+ .postscript{gap:3px}
+}
+@media(max-height:640px){
+ body.stargazing #club,body.overture #club{--band:58px}
+ #skyText p{-webkit-line-clamp:2}
+ #journey{top:auto;bottom:-8px}
+}
+@media(max-aspect-ratio:1/1) and (min-aspect-ratio:2/3), (max-height:590px){
+ .signal:nth-child(2),.signal:nth-child(3){display:none}
+ .signal:nth-child(1){--x:8%;--y:9%}
+ .signal:nth-child(4){--x:72%;--y:85%}
+}
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+ body.stargazing #club,body.overture #club{--band:48px;--r:29dvh}
+ #receiver .play{width:33px;height:33px}
+ .signal:nth-child(4){--x:78%}
+ #mast .observatory{width:40px}
+ #journey{bottom:-51px}#journey u{height:14px}
+ #submark{font-size:10px;margin-top:10px}
+ .stargazing #galaxy{grid-template-rows:31px minmax(0,1fr) 38px 0}
+ #skyTools #skySeries,.skyFoot,#skyText p{display:none}
+ #universe #skyText{left:3%;top:47%;bottom:auto;transform:translateY(-50%);text-align:left;width:43%}
+ #skyText .yearBig{font-size:36px}
+ #skyText h1{font-size:24px}
+ #skyText .recordTitle{font-size:16px;margin:3px 0}
+ #pressing{left:48%;width:51%;height:100%}
+ #universe .storyActs{justify-content:flex-start;gap:9px}
+ #universe .storyActs button{font-size:13px;padding-inline:6px}
+ #atlas{overflow:auto;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;align-content:start}
+ #years time{display:none}
+}
+@media(prefers-reduced-motion:reduce){#journey u:after{animation:none}#mast *,#receiver *,#signals *,#cosmos *{transition:none!important}}
+/* Keep the text on the dark side of the moving band. */
+.signal{filter:drop-shadow(0 0 6px #020411)}
+.signal b,.signal small{text-shadow:0 0 3px #050616,0 0 7px #050616,0 1px 12px #030510}
+.signal b{font-size:1.02em}
+#wordmark{letter-spacing:-.054em}
+#logotype{font-size:clamp(42px,min(5.7vw,7.58dvh),148px)}
+#submark{letter-spacing:.31em}
+#logotype button:active{transform:none}
+#receiver .transport [data-a=queue]{min-width:32px}
+#mast:has(+ main #chat:not([hidden])) [data-a=lounge]{color:#b9d3ff}
+.stargazing:not(.overture) #receiver{border-top:1px solid #c5cce022}
+#mast:has(~ #receiver) button{font-weight:400}
+#mast .skyLinks button{font-size:15px}
+#mast .skyLinks button:hover{color:white}
+#atlas{scrollbar-width:thin;scrollbar-color:#b2c6ed47 transparent}
+@media(min-width:1061px){
+ .signal:nth-child(2){--x:14%;--y:91%}
+ .signal:nth-child(3){--x:72.5%;--y:9%}
+}
+@media(max-width:760px){
+ #mast .skyLinks button{font-size:14px}
+ #mast .skyControl button[data-a=starFull],#mast #curtain{display:none}
+ .skyLinks{left:51%;gap:clamp(15px,4.7vw,34px)}
+ #logotype{font-size:min(9.75vw,6.55dvh)}
+ #submark{letter-spacing:.23em}
+ #mast .skyControl button,#receiver .postscript button{width:34px;min-height:40px}
+ .signal b{font-size:14px}
+}
+@media(max-aspect-ratio:2/3){
+ #cosmos #stardust{height:min(155vw,88dvh);width:max(139vw,118dvh);rotate:-39deg}
+ .signal:nth-child(1){--x:7%;--y:16%}
+ .signal:nth-child(2){--x:9%;--y:84%}
+ .signal:nth-child(3){--x:55%;--y:6%}
+ .signal:nth-child(4){--x:64%;--y:77%}
+ .signal:nth-child(4) b{font-size:13px}
+}
+@media(max-width:400px){
+ #mast .skyLinks button{font-size:13px}
+ .skyLinks{gap:4.5vw}
+ .signal:nth-child(2) b{font-size:13px}
+ .signal:nth-child(4){--x:61%}
+}
+@media(max-width:355px){
+ #mast .observatory{width:32px}
+ .skyLinks{gap:3vw}
+ .signal:nth-child(4){--x:60%}
+}
+@media(max-height:720px) and (max-width:540px){
+ .signal:nth-child(2){--y:83%;--x:4%}
+ .signal:nth-child(4){--y:77%;--x:65%}
+ .signal:nth-child(1){--y:13%}
+ .signal:nth-child(3){--y:6%}
+ #journey{padding-bottom:6px}
+}
+.frost #club{visibility:hidden}
+html:has(.frost){background:#03040a url(lane.webp) center/cover no-repeat fixed}
+.stargazing #orbit{transition:none;visibility:hidden}
+body.midnight:not(.stargazing) #club{background:radial-gradient(ellipse at 52% 50%,#15203699,#04060bbf 80%),url(lane.webp) center/cover fixed;--muted:#b1bccf;--rule:#c6d8fc40;--ink:#f1f5ff;--sans:Starlight,Arial,"PingFang SC","Microsoft Yahei",sans-serif}
+.midnight #club:before{display:none}
+.midnight #device{mix-blend-mode:normal}
+.midnight #device .product,.midnight #device .base{display:none}
+.midnight #surface{
+ background:radial-gradient(ellipse 73% 59% at 63% 20%,#2b3d6129,transparent 82%),radial-gradient(circle at 50% 60%,#020408f2 27%,#090e1ee8 61%,#1d2a49ee 80%);
+ box-shadow:inset 0 0 1px 1px #edf4ffb3,inset 0 1px 12px #daebffb8,inset 0 0 36px #accaff55,inset 0 0 94px #687df945,0 0 28px #91adff52,0 0 114px #536dbd35
+}
+.midnight #surface:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.29;border-radius:100%;background:url(veil.webp) center/125%;mix-blend-mode:screen}
+.midnight #land{filter:drop-shadow(0 0 2px #aec7ff55)}
+.midnight .pin:before{background:white;box-shadow:0 0 0 1px #ecf4ff9c,0 0 6px 2px #b5e4ff,0 0 18px 6px #748dffbf}
+.midnight .pin.active:before{box-shadow:0 0 2px 1px white,0 0 7px 3px #fff,0 0 24px 9px #9fbaff}
+.midnight.horizon #orbit:after{background:linear-gradient(transparent,#00051495)}
+.midnight:not(.horizon) #surface{top:10.5%}
+.midnight #scrollClue{color:#cfd7e9}
+.midnight .word{font:400 clamp(24px,2.1vw,40px)/1 var(--sans);letter-spacing:-.053em;-webkit-text-stroke:0}
+.midnight .word small{font:11px/1.3 var(--sans);letter-spacing:.22em}
+.midnight nav{font:16px var(--sans)}
+.midnight .led{width:8px;height:8px;background:#f4f6ff;box-shadow:0 0 10px #b6caff;border:none}
+.midnight footer .play,.midnight #station button:not(:nth-child(2),#scrollClue){background:#09132288;box-shadow:none;border-color:#d0d8eb99;color:white}
+.midnight #guide{background:#0b0f1ec2;box-shadow:inset 0 1px 2px #fff2,0 3px 9px #0004;border-color:#d9e3f862}
+.midnight #guide button,.midnight #guide #milky{color:#eff4ff}
+.midnight #guide button[aria-pressed=true],.midnight #guide button:hover{background:#e5eafd22;box-shadow:inset 0 1px 1px #fff4;border-color:#dce4ff40}
+.midnight.horizon #friends,.midnight #friends,.midnight .radio,:is(.midnight,.stargazing) #chat{
+ --muted:#c4cbdd;background:linear-gradient(130deg,#313a4d44,#070d1f80),#091021bd;
+ backdrop-filter:blur(23px);border:1px solid #c7d4f454;box-shadow:0 12px 44px #07091252,inset 0 1px 0 #ffffff24;color:#f4f6ff
+}
+.midnight #friends{padding:18px;border-radius:14px}
+.midnight .radio .bar,:is(.midnight,.stargazing) #chat .bar{background:linear-gradient(#c1d7ff23,#50628813);border-bottom:1px solid #d1ddff36;box-shadow:none}
+.midnight .radio .bar button,:is(.midnight,.stargazing) #chat .bar button{color:#d9e1f1}
+.midnight .radio .jewel,:is(.midnight,.stargazing) #chat .jewel{background:#c4dcff17;border-color:#d1e3ff73;box-shadow:inset 0 1px #fff3}
+.midnight #radioInfo h2,.midnight #radioInfo em,.midnight .friend b,.midnight .friend em,.midnight .random{font-family:var(--sans);letter-spacing:-.03em;color:#f4f7ff;font-weight:400}
+.midnight #radioInfo em,.midnight .person,.midnight .friend em{color:#bbc6df;font-style:normal}
+.midnight #radioInfo .silver,.midnight .random{color:#f2f4ff;background:#eaf1ff14;box-shadow:none;border:1px solid #b1bedf59;text-shadow:none;font:15px var(--sans);letter-spacing:0;-webkit-text-stroke:0}
+.midnight #radioInfo .silver:hover,.midnight .random:hover{background:#c0d5ff32}
+:is(.midnight,.stargazing) #messages{background:#01071966;box-shadow:none;border-color:#adc7f02e}
+:is(.midnight,.stargazing) #chat .bubble{color:#f6f7ff;background:#cedfff1a;border-color:#bac6e430;box-shadow:inset 0 1px #fcfeff1c}
+:is(.midnight,.stargazing) #chat .mine .bubble{background:#7993ce50}
+:is(.midnight,.stargazing) #chat :is(.clip,.textbtn,.noteLink,small,.sys,#chatSend){color:#ced7ee}
+:is(.midnight,.stargazing) #chatInput{background:#0b122294;border-color:#b4c8f160;color:#fff;box-shadow:none}
+:is(.midnight,.stargazing) #chatInput::placeholder{color:#b3bdd7}
+@media(min-width:761px){
+ .midnight:not(.horizon) #device{width:min(65vw,calc((100svh - 259px)*1.18));top:46%}
+ .midnight #friends .foldFans{top:12px;right:13px}
+ .midnight .friend b{font-size:clamp(17px,1.45vw,24px)}
+ .midnight .friend em{font-size:clamp(14px,1.1vw,19px)}
+}
+@media(max-width:760px){
+ .midnight #friends{padding:0;border:none;box-shadow:none;backdrop-filter:none}
+ .midnight:not(.stargazing) #club{background-attachment:scroll}
+ .midnight nav.navl,.midnight nav.navr{font-size:14px}
+ .midnight .word{font-size:28px}
+ .midnight .word small{margin-top:4px}
+ .midnight .random{font-size:13px}
+ .midnight #radioInfo .silver{font-size:14px}
+ .midnight:not(.horizon) #orbit .instrument{margin-block:-5%}
+}
+/* In listening mode the canvas keeps its drag area and audio controls keep their state. */
+body:not(.overture) #mast #curtain{display:none}
+.overture :is(.observatory,.skyLinks,.skyControl button,#receiver,#logotype,#signals,#journey){transition:opacity .42s}
+.unframed :is(.observatory,.skyLinks,.skyControl button:not(#curtain),#receiver,#logotype,#signals,#journey){opacity:0;pointer-events:none}
+body.unframed #mast #curtain{display:grid;place-items:center;opacity:.26}
+body.unframed #curtain:focus-visible,body.unframed #mast #curtain:hover{opacity:1}
+#curtain[aria-pressed=true] svg{rotate:180deg}
+#curtain[aria-pressed=true] circle{fill:currentColor}
+@media(max-width:900px){#mast .skyControl{gap:6px}}
+@media(prefers-reduced-motion:reduce){.overture :is(.observatory,.skyLinks,.skyControl button,#receiver,#logotype,#signals,#journey){transition:none}}

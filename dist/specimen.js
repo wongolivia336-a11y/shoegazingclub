@@ -2,12 +2,13 @@
 const find=s=>document.querySelector(s)
 const display=find('#display')
 const explanations={
+ sky:'拖动星尘球，拨开字母。点一颗星去听那一年的故事。',
  galaxy:'拖动唱片翻阅年代，点开档案聊一首歌。独立打开后可用滚轮探索。',
  horizon:'拖动地球，点亮一座城市。按下两侧窗格图标，收起乐迷和推荐曲。',
  globe:'拖地球，或拨动底座滚轴。按左右小键拜访下一位乐迷。',
  pearl:'在外圈划动改变音量。按中间的圆键播放，按 HOLD 只留下声音。',
  lounge:'打一句话发给这座城市，点自己气泡下的「留在歌里」。这里的乐迷是演示角色。',
- night:'试试拉近后的夜景。窗口依然可以收起，歌曲也会一直放下去。'
+ night:'在银蓝色的地球上找一座城市。窗口可以收起，歌曲会一直放下去。'
 }
 if(display){
  const frame=display.querySelector('iframe')
