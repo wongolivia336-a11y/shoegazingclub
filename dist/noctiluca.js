@@ -18,13 +18,7 @@ function makeNoctiluca(canvas, reduced, jump) {
    return 'M'+(i*3+1)+' '+(8-len)+'v'+(2*len)
  }).join('')
  bar.style.setProperty('--wave','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 129 16"><path stroke="white" stroke-width="1.5" d="'+waveform+'"/></svg>')+'")')
- const beacons=[3,6,8,9].map(index=>{
-   const r=window.LD_RECORDS[index], el=document.createElement('button')
-   el.dataset.a='starGo';el.dataset.j=index;el.className='signal'
-   el.innerHTML='<i></i><b>'+esc(r.artist)+'</b><small>'+r.year+'</small>'
-   el.title=r.record+' · '+r.city;$('#signals').append(el)
-   return el
- })
+ const beacons=Array.from(document.querySelectorAll('#signals .portal'))
  const vert=`
  precision highp float;
  attribute vec4 point;
@@ -340,7 +334,7 @@ function makeNoctiluca(canvas, reduced, jump) {
  }
  document.addEventListener('pointermove',parallax,{passive:true})
  hero.addEventListener('pointerdown',e=>{
-   if(e.button!==0||drag||!e.isPrimary||e.target.closest('.signal,#journey'))return
+   if(e.button!==0||drag||!e.isPrimary||e.target.closest('#signals,#journey'))return
 
    drag={id:e.pointerId,x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,t:e.timeStamp}
    vx=vy=0;e.target.setPointerCapture(e.pointerId)

@@ -483,7 +483,7 @@ document.addEventListener('keydown',e=>{
  if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.repeat){if(e.code==='KeyF')actions.full();if(e.code==='KeyH')actions.focus()}
 })
 window.addEventListener('storage',e=>{if(e.key==='ld.notes'){notes=read('notes',[]);refreshMarks();if(mode==='archive')archive()}})
-$('#user').textContent=name;fanUI(0);earth=makeEarth($('#surface'),fans,fanUI);const fromGalaxy=!pairParams.has('view')||['sky','galaxy','stars'].includes(pairParams.get('view'))
+$('#user').textContent=name;fanUI(0);earth=makeEarth($('#surface'),fans,fanUI);const fromGalaxy=!pairParams.has('view')||['sky','galaxy','stars','clusters'].includes(pairParams.get('view'))
 night(fromGalaxy?read('orbitLights',true):read('night',false));loadSong()
 if(pairParams.get('pair')==='1'){name=name==='oli'?'umi':name+' ②';$('#user').textContent=name;pairPage()}
 

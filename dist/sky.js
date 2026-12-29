@@ -26,9 +26,22 @@
  const tag=(s,cut=25)=>s.length<=cut?s:s.slice(0,cut)+'…'
  const clampI=i=>limit(i,0,N-1)
  const starrange=(i)=>i<2?'前夜':i<4?'两岸':i<9?'九十年代':i<11?'远渡':i<14?'回潮':'新声'
- let dest=3,pos=3,at=-1,frame=0,last=0,dirty=true,stamp=0,restoreChat=false,drag=null,ignoreClick=false,x=0,y=0,mx=0,my=0,scrollSum=0,scrollEnd=0,prevWheel=0
+ let dest=3,pos=3,at=-1,frame=0,last=0,dirty=true,stamp=0,drag=null,ignoreClick=false,x=0,y=0,mx=0,my=0,scrollSum=0,scrollEnd=0,prevWheel=0
  const homeOn=()=>contains('overture')
- const nocturne=makeNoctiluca(canvas,reduced,()=>hop(0))
+ const inCluster=()=>contains('flocking')
+ const voyage=makeClusterVoyage({reduced,visit,home:()=>enter(3,false,true),seek:i=>nocturne.seek(i),link})
+ const nocturne=makeNoctiluca(canvas,reduced,()=>{if(!contains('unframed'))visit(0)})
+ function visit(i=0,id,release){
+  closeBox()
+  if(!skyOn())enter(3,false,true)
+  const fromHome=homeOn()
+  if(!inCluster()){
+   setMode(false);map(false)
+   sky.inert=true;sky.setAttribute('aria-hidden','true')
+   cancelAnimationFrame(frame);frame=0;last=0
+  }
+  voyage.go(i,id,release,fromHome)
+ }
  const zoomBtn=$('#mapToggle'),meter=$('#nRecord')
  const historyIndex=+(pairParams.get('entry')??3)
  const geometry={w:0,h:0,phone:false}
@@ -90,9 +103,9 @@
   const active=clampI(Math.round(pos))
   if(at!==active)selectText(active)
  }
- function ask(){if(!frame&&!homeOn()&&skyOn()&&!document.hidden)frame=requestAnimationFrame(loop)}
+ function ask(){if(!frame&&!inCluster()&&!homeOn()&&skyOn()&&!document.hidden)frame=requestAnimationFrame(loop)}
  function loop(t){
-  frame=0;if(!skyOn()||homeOn()||document.hidden)return
+  frame=0;if(!skyOn()||inCluster()||homeOn()||document.hidden)return
   const dt=Math.min(68,t-(last||t-17));last=t
   const k=reduced.matches?1:1-Math.exp(-dt/(drag?58:145))
   pos+=(dest-pos)*k;x+=(mx-x)*k*.8;y+=(my-y)*k*.8
@@ -119,6 +132,7 @@
  const toggleSky=()=>clearSky(!contains('unframed'))
  $('#tide').addEventListener('dblclick',toggleSky)
  function setMode(isHome){
+  if(inCluster())voyage.hide()
   if(contains('unframed'))clearSky(false)
   flag('overture',isHome)
   hero.inert=!isHome;hero.setAttribute('aria-hidden',String(!isHome))
@@ -144,8 +158,6 @@
   const fromHome=homeOn()
   closeBox()
   if(!skyOn()){
-   restoreChat=chatOpen
-   if(chatOpen)showChat(false)
    if(!pearlPanel.hidden)pearlPanel.hidden=true
    if(!tv.hidden)hideVideo()
    earth.stop?.();last=0;stamp=performance.now()
@@ -166,20 +178,24 @@
  }
  function leave(){
   if(!skyOn())return
+  if(inCluster())voyage.hide()
   clearSky(false)
   flag('stargazing',false);flag('wholeSky',false);sky.inert=true;sky.setAttribute('aria-hidden','true')
   for(const e of all('#orbit,#guide,#station,#left'))e.inert=false
   flag('overture',false);hero.inert=true;hero.setAttribute('aria-hidden','true')
   nocturne.show(false,false,pos)
   cancelAnimationFrame(frame);clearTimeout(scrollEnd);frame=0;last=0;scrollSum=0;drag=null;earth.reframe()
-  if(restoreChat&&!chatOpen)showChat(true)
   if(chatOpen&&contains('focused'))setFocus(false)
   window.scrollTo(0,0);earth.paint()
  }
  function hop(i){
   closeBox()
-  if(!skyOn()||homeOn()){enter(i);return}
+  if(!skyOn()||homeOn()||inCluster()){enter(i);return}
   map(false);setDest(i,true)
+ }
+ function regionCanScroll(delta){
+  const area=$('#clusters')
+  return delta<0?area.scrollTop>0:area.scrollTop+area.clientHeight<area.scrollHeight-1
  }
  function wheel(e){
   if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||modal.open||!$('#quiet').hidden||e.target.closest('.window,input,textarea,dialog,#atlas'))return
@@ -192,15 +208,16 @@
    return
   }
   if(!e.target.closest('#stage')||pairParams.has('sample'))return
+  if(inCluster()&&innerHeight<=590&&e.target.closest('#clusters')&&regionCanScroll(e.deltaY))return
   e.preventDefault()
   const delta=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?300:1)
   const now=performance.now(),quietFor=now-prevWheel;prevWheel=now
-  if(now-stamp<490||!delta)return
-  if(homeOn()){
-   scrollSum=delta>0?(quietFor>210?0:scrollSum)+delta:0
-   if(scrollSum>=26){tactile.strike('tick');hop(0)}
+  if(!delta)return
+  if(homeOn()||inCluster()){
+   if(!contains('unframed'))voyage.wheel(delta,now,quietFor,homeOn())
    return
   }
+  if(now-stamp<490)return
   if(!mapOn()&&dest===0&&pos===0&&delta<0&&quietFor>120){enter(3,false,true);return}
   if(mapOn())map(false)
   if((Math.abs(delta)>=50&&Number.isInteger(delta))||e.deltaMode){
@@ -247,21 +264,24 @@
   if(contains('unframed')&&e.key==='Escape'){clearSky(false);e.stopImmediatePropagation();return}
   if(e.key.toLowerCase()==='g'){if(skyOn())leave();else enter(3,false,true);return}
   if(!skyOn())return
+  if(contains('unframed'))return
+  if(inCluster()&&voyage.key(e))return
+  if(inCluster()&&e.key!=='Escape')return
   if(e.key==='Escape'){
    if(!tv.hidden||!pearlPanel.hidden||chatOpen||contains('theater')||document.fullscreenElement)return
    e.stopImmediatePropagation();if(mapOn())map(false);else if(homeOn())leave();else enter(3,false,true)
   }else if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Home','End'].includes(e.key)){
    e.preventDefault()
-   if(homeOn()){hop(['End','ArrowLeft','ArrowUp'].includes(e.key)?N-1:0);return}
+   if(homeOn()){visit(['End','ArrowLeft','ArrowUp'].includes(e.key)?5:0);return}
    hop(e.key==='Home'?0:e.key==='End'?N-1:Math.round(dest)+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1))
-  }else if(homeOn()){if(e.key==='-')enter(3,true);else if(e.key==='+'||e.key==='=')hop(0)}else if(e.key==='-')map(true)
+  }else if(homeOn()){if(e.key==='-')enter(3,true);else if(e.key==='+'||e.key==='=')visit(0)}else if(e.key==='-')map(true)
   else if(e.key==='='||e.key==='+')map(false)
  },true)
 
  function shows(){
-  const n=at<0?-1:findShow(at)
+  const n=inCluster()?voyage.showIndex():at<0?-1:findShow(at)
   const choices=live.map((s,i)=>({s,i})).sort((a,b)=>(b.i===n)-(a.i===n))
-  page('shows','Live · 十场演出','<h2>在场的声音</h2><p class="small">选择一场，在 YouTube 官方播放器里看。开始预览会暂停本机音乐。部分现场可能限制嵌入或地区。</p>'+choices.map(({s,i})=>{
+  page('shows','Live · '+live.length+' 场演出','<h2>在场的声音</h2><p class="small">选择一场，在 YouTube 官方播放器里看。开始预览会暂停本机音乐。部分现场可能限制嵌入或地区。</p>'+choices.map(({s,i})=>{
    const related=rec.findIndex((v,k)=>findShow(k)===i)
    return btnSky('livePick',(related!==-1?tile(related):icon('video'))+'<span><b>'+esc(s.artist)+'</b><small>'+esc(s.host)+'　/　'+esc(s.title)+'</small></span>'+icon('play'),i,'row showPick')
   }).join('')+'<div class="actions">'+btnSky('video','自己的链接','','glass')+'</div>')
@@ -314,7 +334,7 @@
   sleeveLink:j=>+j===at?dossier(+j):hop(+j),shows,livePick:showLive,
   home:()=>enter(3,false,true),
   city:j=>{if(skyOn())leave();keepCity(j)},
-  archive:()=>{keepArchive();const h=box.querySelector('.sheet h2');h.insertAdjacentHTML('beforebegin','<div class="archiveLinks">'+btnSky('gloss','盯鞋简史')+btnSky('allStars','星图档案')+btnSky('shows','Live 现场')+'</div>')},
+  archive:()=>{keepArchive();const h=box.querySelector('.sheet h2');h.insertAdjacentHTML('beforebegin','<div class="archiveLinks">'+btnSky('bandList','乐队索引')+btnSky('gloss','盯鞋简史')+btnSky('allStars','星图档案')+btnSky('shows','Live 现场')+'</div>')},
   profile:()=>{keepProfile();$('.studioLink').insertAdjacentHTML('beforebegin',btnSky('allStars',icon('horizon')+'银河 · 盯鞋音乐史','','row'))},
   info:()=>{
    keepInfo();const k=rec.findIndex(r=>r.artist===here().band)
@@ -337,7 +357,9 @@
   const d=span(e)-pinch.distance
   if(Math.abs(d)<47)return
   pinch.done=true;tactile.strike()
-  if(homeOn()){if(d<0)enter(3,true);else hop(0)}
+  if(contains('unframed'))return
+  if(homeOn()){if(d<0)enter(3,true);else visit(0)}
+  else if(inCluster()){if(d<0)enter(3,false,true);else voyage.next(1)}
   else if(skyOn()){if(d<0)map(true);else if(mapOn())map(false);else enter(3,false,true)}
   else if(d<0){if(contains('horizon'))setView(false);else enter(3,false,true)}
   else if(!contains('horizon'))setView(true)
@@ -347,13 +369,14 @@
  const oldLayout=actions.layout;actions.layout=()=>{leave();oldLayout()}
  const oldNight=actions.night;actions.night=()=>{if(skyOn())leave();oldNight()}
  if(pairParams.get('pair')!=='1'){
-  if(initialView==='galaxy'||initialView==='stars')enter(Number.isInteger(historyIndex)?clampI(historyIndex):3,initialView==='stars')
+  if(initialView==='clusters'||window.LD_BANDS[pairParams.get('band')]?.records)voyage.start(pairParams.get('band'))
+  else if(initialView==='galaxy'||initialView==='stars')enter(Number.isInteger(historyIndex)?clampI(historyIndex):3,initialView==='stars')
   else if(initialView==='sky'||(!pairParams.has('view')&&!pairParams.has('sample')))enter(3,false,true)
  }
  flag('frost',false)
  if(pairParams.has('sample')&&parent!==window)window.addEventListener('message',e=>{
   if(e.origin!==location.origin||e.source!==parent)return
-  if(e.data==='sky')enter(3,false,true);else if(e.data==='galaxy')enter(3);else if(['globe','horizon','pearl','lounge','night'].includes(e.data))leave()
+  if(e.data==='sky')enter(3,false,true);else if(e.data==='clusters')visit(0);else if(e.data==='galaxy')enter(3);else if(['globe','horizon','pearl','lounge','night'].includes(e.data))leave()
  })
 })()
 
