@@ -1,0 +1,25 @@
+# Editor and operating system files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Local development and private deployment settings
+node_modules/
+.env
+.env.*
+!.env.example
+.openai/
+.vercel/
+*.log
+
+# Audio selected for local playback
+*.mp3
+*.flac
+*.wav
+*.m4a
+*.ogg
+*.aac
+*.opus
+!dist/snow.mp3
