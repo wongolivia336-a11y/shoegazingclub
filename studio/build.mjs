@@ -1,3 +1,4 @@
+for(const pkg of ['blob','functions'])console.log(pkg,JSON.parse(readFileSync('node_modules/@vercel/'+pkg+'/package.json','utf8')).version)
 import {readdirSync,readFileSync} from 'node:fs'
 import {Script} from 'node:vm'
 import {execFileSync} from 'node:child_process'

@@ -27,14 +27,17 @@ export function archive(prefix, cache=getCache({namespace:'shoegazingclub-v8'}))
  async function transaction(mutate){
   for(let attempt=0;attempt<7;attempt++){
    const {state,etag}=await load()
+   if(prefix.startsWith('verify/'))console.log('read',state.posts.length,etag?.slice(-6))
    const result=mutate(state)
+   if(result?.duplicate)return {state,result}
    state.rev=randomUUID()
    try{
     await put(path,JSON.stringify(state),{access,contentType:'application/json',
      allowOverwrite:!!etag,...(etag?{ifMatch:etag}:{})})
    }catch(e){
     if(!/precondition|already exists|alreadyexists|condition.*fail|etag|overwrite|412/i.test(e.name+' '+e.message))throw e
-    await sleep(32*(attempt+1)+Math.random()*85)
+    if(prefix.startsWith('verify/'))console.log('CAS: ',attempt,state.posts.length,e.name)
+    await sleep(60*(attempt+1)+Math.random()*85)
     continue
    }
    await write('rev',state.rev,22)
