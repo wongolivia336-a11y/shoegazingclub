@@ -1,0 +1,131 @@
+/* Long Distance · the guestbook shares the sky with the player. */
+#salon{
+ --line:rgba(196,212,252,.18);--quiet:#bac8e5;--ink:#f5f7ff;
+ position:fixed;z-index:69;right:min(2.4vw,36px);bottom:clamp(74px,10dvh,112px);
+ width:min(402px,96vw);height:min(770px,80dvh);max-height:calc(100dvh - 140px);
+ display:flex;flex-direction:column;isolation:isolate;overflow:hidden;
+ background:linear-gradient(135deg,#232942ed,#10152af5 52%,#13192df5);
+ color:var(--ink);border-radius:20px;border:1px solid #d7e0ff63;box-shadow:0 28px 82px #0008,inset 0 1px #ffffff54,inset 0 0 22px #8ab3ff16;
+ backdrop-filter:blur(22px) saturate(1.28);font:15px/1.45 Starlight,Arial,'PingFang SC','Microsoft YaHei',sans-serif;
+ animation:uncurl .33s cubic-bezier(.12,.76,.28,1);color-scheme:dark
+}
+@keyframes uncurl{from{opacity:0;transform:translate3d(0,10px,0)}}
+#salon [hidden],#salon[hidden]{display:none!important}
+#salon>*{flex-shrink:0;min-width:0}
+#salon button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:27px;color:inherit;letter-spacing:normal}
+#salon button:hover{color:#fff;text-shadow:0 0 10px #c5daff9c}
+#salon :focus-visible{outline:2px solid #c5dbff;outline-offset:1px}
+#salon header.envelope{
+ display:flex;gap:12px;align-items:center;padding:16px 17px 12px;
+ background:linear-gradient(#f2f6ff26,#bfcdff08);border-bottom:1px solid var(--line)
+}
+.cancelMark{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(at 32% 14%,#fff9,#a9ccff28 27%,#03071a52 75%,#9fa8ea35);
+ box-shadow:inset -2px 0 6px #bfd2ff94,0 0 16px #7687ff23;border:1px solid #d6e4ff8a;rotate:-18deg}
+#salon .cancelMark svg{width:29px;height:29px;stroke-width:1}
+.airmail{flex:1}.airmail small{display:block;font:10px/1.4 'DM Mono',monospace;color:#d0daf2;letter-spacing:.12em}
+#salon .airmail h2{font:400 21px/1.3 inherit;font-family:inherit;font-size:21px;line-height:1.3;font-weight:400;letter-spacing:.06em;margin:3px 0 0}
+#salon button[data-do=close]{font:24px/1 Arial;width:26px}
+#salon .ldStatus,#salon .tabs,#salon .postTools,#salon .fromLine,#onStage,#salon .byline,#salon .signoff{
+ display:flex;align-items:center;gap:14px
+}
+#salon .ldStatus{padding:6px 16px 2px;justify-content:space-between;font-size:12px;color:var(--quiet)}
+#signalState:before{content:'';display:inline-block;height:6px;width:6px;margin:0 8px 2px 0;border-radius:50%;background:#e1c4b6}
+#signalState.connected:before{background:#deefff;box-shadow:0 0 6px 1px #b4dbff}
+#salon .tabs{padding:0 16px 9px;border-bottom:1px solid var(--line);color:var(--quiet);font-size:14px;gap:16px}
+#salon .tabs button{white-space:nowrap;position:relative}
+#salon button[aria-pressed=true]{color:white}
+#salon button[aria-pressed=true]:after{position:absolute;content:'';bottom:-10px;left:0;right:0;height:1px;background:white;box-shadow:0 0 5px #f6faff}
+#salon select{min-width:0;max-width:100%;font:inherit;cursor:pointer;padding:3px 0;color:#e6edff;background:transparent;border:none;outline-offset:2px;text-overflow:ellipsis}
+#salon select option,#salon optgroup{background:#121a30;color:white}
+#salon #routeFilter{margin-left:auto;text-align:right;width:auto;max-width:35%;font-size:13px}
+#onStage{gap:12px;margin:3px 14px 11px;padding:8px 13px;background:linear-gradient(110deg,#eef2ff23,#798fff13);border-radius:11px;border:1px solid #cddcff3b}
+#onStage>div{min-width:0;flex:1}
+#onStage strong,#onStage small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+#onStage strong{font-size:16px}#onStage small{color:var(--quiet);font-size:12px}
+#salon #onStage button,#salon #mailSend{min-height:32px;background:linear-gradient(#f8fbff,#c6d6f4);color:#0b1228;border-radius:30px;font-size:14px;padding:0 15px;text-shadow:0 1px #fffc;box-shadow:inset 0 -1px 2px #5e6988b3,0 1px 3px #030a2245}
+#salon #mailSend:active,#salon #onStage button:active{transform:translateY(1px);filter:brightness(.88)}
+#salon #letters{position:relative;flex:1;min-height:72px;padding:14px 16px 6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c6d6ff42 transparent;background:#060a194c;overflow-anchor:none}
+#penpal{font-size:13px;color:#dee6ff;padding:3px 16px;background:#b9d5ff0d}
+.letterCard{margin:0 0 14px;display:flex;flex-direction:column;align-items:flex-start;transition:background .25s;overflow-wrap:anywhere}
+.letterCard.target{background:#bacfff20;border-radius:12px}
+#salon .letterCard.own{align-items:flex-end}
+#salon .byline,#salon .signoff{font-size:12px;line-height:1.4;color:var(--quiet);gap:10px;padding:0 3px}
+#salon .byline button{font-size:14px;color:#eff4ff;max-width:220px}
+#salon .byline small{color:#b2c7ec;font:11px 'DM Mono',monospace;white-space:nowrap}
+#salon .letterBody{background:#ebf1ff0f;border:1px solid #d6dbff20;padding:9px 13px;border-radius:3px 16px 16px;max-width:97%;font-size:16px;line-height:1.55;min-width:0}
+#salon .own .letterBody{border-radius:16px 3px 16px 16px;background:linear-gradient(130deg,#8baff736,#748dc42b)}
+#salon .letterBody p{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;cursor:text;margin:0}
+#salon .letterBody img,#salon .letterBody video{display:block;width:100%;max-width:306px;min-width:min(240px,60vw);max-height:260px;object-fit:contain;border-radius:9px;background:#070914}
+#salon .letterBody img{cursor:zoom-in}
+#salon .letterBody p+*{display:flex;margin-top:7px}
+#salon .cueTrack{color:#d4e3ff;font-size:14px;text-align:left;max-width:100%}
+#salon .cueTrack svg,#salon .postTools svg{width:16px;height:16px;flex-shrink:0}
+#salon .cueTrack time{font-size:12px;color:var(--quiet)}
+#salon .quoted{display:block;max-width:100%;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;color:#c0ceef;border-left:1px solid #cbdcff91;padding:3px 6px;margin-bottom:4px}
+#salon .signoff{max-width:100%;gap:12px}
+#salon .signoff button{white-space:nowrap}
+#salon .signoff [data-do=scope]{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#salon .signoff i{flex:1}
+#salon .older,#salon .noMail button{color:#dae5ff;font-size:14px;border-bottom:1px solid #d4dcff66;margin:12px auto;display:flex}
+#salon .noMail{display:grid;justify-items:center;align-content:center;text-align:center;min-height:98%;gap:5px;color:#bdc9e4;font-size:14px;line-height:1.65}
+#salon .noMail p{font-size:17px;color:white}
+.noMail>span{font-size:37px;line-height:1;color:#f8fbff;text-shadow:0 0 16px #c0ccff;margin-bottom:10px}
+#salon #newLetters{position:absolute;right:15px;top:42%;padding:5px 15px;border-radius:28px;background:#dce5ff;color:#0f1529;font-size:13px}
+#salon #mail{padding:9px 15px 11px;border-top:1px solid var(--line);margin:0;background:linear-gradient(#ced9ff06,#ccdbff0d)}
+#salon #mail[inert]{opacity:.77}
+#salon .fromLine{justify-content:space-between;font-size:13px;gap:12px;color:var(--quiet)}
+#salon .fromLine label{display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:0}
+#salon .fromLine select{max-width:130px}
+#salon #penName,#salon #letter{background:none;border:none;box-shadow:none;color:#f2f6ff;padding:4px;border-radius:0;resize:none;line-height:1.4}
+#salon #penName{max-width:130px;font-size:14px}
+#salon #letter{display:block;margin:6px 0 9px;width:100%;font-size:16px;padding:9px 12px;border-radius:12px;border:1px solid #d4e4ff47;background:#01061b61}
+#salon #letter::placeholder,#salon #penName::placeholder{color:#b2bed8}
+#salon #enclosures{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px;max-height:82px;overflow:auto}
+#salon #enclosures button{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:8px;background:#c9dcff1f;padding:3px 9px}
+#salon #enclosures label{display:flex;align-items:center;gap:5px}
+#salon .postTools{font-size:14px;gap:18px}
+#salon #mailSend{margin-left:auto;white-space:nowrap;min-width:66px}
+#salon #mailHint{font-size:12px;color:#bdc9e6;line-height:1.4;margin-top:7px}
+#salon #mailHint.problem{color:#ffd1bd}
+#salon .postTools button{font-size:14px}
+.through #pins .pin.hasLetter:not(.active):before{box-shadow:0 0 2px 2px white,0 0 9px 5px #b1d4ff,0 0 22px 8px #96caff}
+#listeningCity p{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.inSalon .skyControl button[data-a=lounge] svg{filter:drop-shadow(0 0 4px #a3caff)}
+@media(max-width:840px){
+ #salon{top:var(--cinemaSpace,8dvh);left:50%;right:auto;translate:-50% 0;width:min(96vw,448px);height:auto;max-height:none;bottom:max(2dvh,env(safe-area-inset-bottom));border-radius:16px}
+ #salon header.envelope{padding:9px 13px;gap:9px}
+ #salon .cancelMark{width:34px;height:34px}
+ #salon #letters{padding:8px 12px}
+ #salon .tabs{gap:12px}
+ #salon .fromLine #penName{font-size:16px}
+ #salon .postTools{gap:13px}
+ #salon #mail{padding:6px 12px 8px}
+ #salon .postTools button{font-size:13px;gap:4px}
+ #salon .airmail h2{font-size:18px}
+ #listeningCity p{-webkit-line-clamp:1}
+ body.keyboard #salon{bottom:var(--keyboard,0px);top:var(--cinemaSpace,4px)}
+}
+@media(max-height:735px),(max-width:840px){
+ .previewing #salon .airmail small,.previewing #salon .cancelMark,.previewing #salon .ldStatus{display:none}
+ .previewing #salon header.envelope{padding-block:5px}
+ .previewing #salon #letter{height:41px;margin:4px 0}
+ .previewing #salon #onStage{padding:4px 10px;margin:2px 12px 6px}
+}
+@media(max-height:710px),(max-width:840px) and (max-height:780px){
+ #salon .airmail small,#salon .cancelMark{display:none}
+ #salon{bottom:5px;overflow-y:auto;max-height:none}
+ #salon #letters{min-height:110px}
+ #salon #letter{height:46px;margin:5px 0 8px}
+ #salon .postTools{gap:11px}
+ #salon #mail{padding-block:5px}
+}
+@media(max-width:840px) and (max-height:595px){
+ .previewing #salon{left:auto;right:4px;translate:0;top:5px;width:calc(100vw - 380px)}
+ body.previewing.inSalon #video.cinema{left:4px;transform:none}
+}
+@media(max-width:650px) and (max-height:595px){
+ .previewing #salon{top:var(--cinemaSpace,297px);left:50%;right:auto;translate:-50% 0;width:min(96vw,448px)}
+}
+@media(max-height:610px) and (max-width:760px){#listeningCity p{display:none}}
+@media(prefers-reduced-motion:reduce){#salon{animation:none}}

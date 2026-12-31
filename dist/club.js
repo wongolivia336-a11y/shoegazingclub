@@ -29,41 +29,43 @@ let tt;function toast(t){(modal.open?box:document.body).append($('#toast'));clea
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('ld.'+k))??d}catch{return d}}
 function save(k,v){try{localStorage.setItem('ld.'+k,JSON.stringify(v));return true}catch{return false}}
 const pad=n=>('0'+n).slice(-2),fmt=t=>Math.floor((t||0)/60)+':'+pad(Math.floor((t||0)%60)),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2)
+// Stations are an editorial index. The public guestbook is loaded separately.
 const fans=[
-['Tokyo','东京','東京','yuki',35.68,139.7,'Asia/Tokyo','Alison','Slowdive',0,'我把耳机分给你一边。今晚从哪首开始？','吉他铺开的时候，路灯都糊在一起了。','我刚刚坐过了一站。再放一次吧。'],
-['Shanghai','上海','上海','smallhours',31.23,121.47,'Asia/Shanghai','Sometimes','My Bloody Valentine',1,'刚从地铁出来，耳朵里还有隧道的声音。','过桥那一分钟特别适合这首。','你有没有试过摘下一边耳机，听街上的车声？'],
-['Helsinki','赫尔辛基','Helsinki','saari',60.17,24.94,'Europe/Helsinki','Dozen','Alison’s Halo',5,'我这里今天的天很浅，像一张过曝的照片。','鼓一进来，才发现自己跟着点了好久的头。','喜欢尾巴上那一点没收干净的噪音。'],
-['Seoul','首尔','서울','jun',37.56,126.98,'Asia/Seoul','Vapour Trail','Ride',2,'今天在汉江边走路。风声好大。','吉他和风几乎贴在一起了。','下次我想带这首去海边。'],
-['London','伦敦','London','moss',51.5,-.12,'Europe/London','Alison','Slowdive',8,'今天下班时的天好像旧电视。','你听这段，像不像电视没信号的时候？','奇怪，好像很久以前听过，又想不起在哪里。'],
-['Sapporo','札幌','さっぽろ','umi',43.06,141.35,'Asia/Tokyo','Blue Thunder','Galaxie 500',6,'出门买面包的时候，下雪了。','我在等人行灯变绿。好想让它再红一会儿。','刚才那段，像踩过一层很薄的雪。'],
-['Melbourne','墨尔本','Melbourne','petal',-37.81,144.96,'Australia/Melbourne','Sweetness and Light','Lush',4,'把窗户打开听，偶尔有电车经过。','换一副旧耳机，我反倒听见了以前没注意的地方。','我想把它录到磁带的第一首。'],
-['Harbin','哈尔滨','Harbin','松子',45.8,126.53,'Asia/Shanghai','Avalyn I','Slowdive',3,'刚看完一场小演出，现在还不太想说话。','这一段像散场以后，耳朵里一直响的声音。','有人一起安静地听完也很好。'],
-['São Paulo','圣保罗','Sao Paulo','bia',-23.55,-46.63,'America/Sao_Paulo','Black Metallic','Catherine Wheel',7,'这边刚下过一场雨。','我喜欢那些听不清歌词的部分。','听到这里的时候天突然亮了一下。'],
-['New York','纽约','New York','lark',40.7,-74,'America/New_York','Tugboat','Galaxie 500',2,'我在翻旧唱片。你也来听听？','我总把唱针落下去前的那一点声响也当作开头。','这首很适合坐最后一班车。'],
-['Portland','波特兰','Portland','ivy',45.5,-122.7,'America/Los_Angeles','Sight of You','Pale Saints',4,'给正在熬夜的人。','这个音色好像隔着毛玻璃。','突然很想念以前那台随身听。'],
-['Chengdu','成都','Chengdu','树懒',30.57,104.06,'Asia/Shanghai','Kaleidoscope','Ringo Deathstarr',1,'雨天，淘到一张没拆封的 CD。','这一小段我听了好多遍。','怎么会有人把失真做得这么温柔。'],
-['Lisbon','里斯本','Lisboa','lua',38.72,-9.14,'Europe/Lisbon','When the Sun Hits','Slowdive',7,'太阳一点点掉进水里了。','我想把这里存到夏天。','你的窗外是什么颜色？'],
-['Cape Town','开普敦','Kaapstad','ray',-33.92,18.42,'Africa/Johannesburg','Pearl','Chapterhouse',8,'今天的云几乎贴到了屋顶。','这首有一种侧着头晒太阳的感觉。','等会我想再听一遍。'],
-['Taipei','台北','臺北','lin',25.03,121.56,'Asia/Taipei','For Love','Lush',6,'巷子里的唱片行还开着灯。','你会在什么时候想起这类歌？','想起上学时一起抄过歌词的朋友了。'],
-['Jakarta','雅加达','Jakarta','nara',-6.2,106.8,'Asia/Jakarta','Catch the Breeze','Slowdive',0,'傍晚的雨有点大。','这首很适合看雨敲玻璃。','我在等最后一段吉他。'],
-['Auckland','奥克兰','Auckland','lee',-36.85,174.76,'Pacific/Auckland','Dreams Burn Down','Ride',5,'我在海的这一边。','戴上耳机，好像海水漫了上来。','这会儿有种奇怪的安静。']
-].map(([city,cn,alias,name,lat,lon,tz,song,band,art,...lines],id)=>({id,city,cn,alias,name,lat,lon,tz,song,band,art,lines}))
+ ["Tokyo","东京","東京",35.68,139.7,"Asia/Tokyo","Alison","Slowdive",0],
+ ["Shanghai","上海","上海",31.23,121.47,"Asia/Shanghai","Sometimes","My Bloody Valentine",1],
+ ["Helsinki","赫尔辛基","Helsinki",60.17,24.94,"Europe/Helsinki","Dozen","Alison’s Halo",5],
+ ["Seoul","首尔","서울",37.56,126.98,"Asia/Seoul","Vapour Trail","Ride",2],
+ ["London","伦敦","London",51.5,-0.12,"Europe/London","Alison","Slowdive",8],
+ ["Sapporo","札幌","さっぽろ",43.06,141.35,"Asia/Tokyo","Blue Thunder","Galaxie 500",6],
+ ["Melbourne","墨尔本","Melbourne",-37.81,144.96,"Australia/Melbourne","Sweetness and Light","Lush",4],
+ ["Harbin","哈尔滨","Harbin",45.8,126.53,"Asia/Shanghai","Avalyn I","Slowdive",3],
+ ["São Paulo","圣保罗","Sao Paulo",-23.55,-46.63,"America/Sao_Paulo","Black Metallic","Catherine Wheel",7],
+ ["New York","纽约","New York",40.7,-74,"America/New_York","Tugboat","Galaxie 500",2],
+ ["Portland","波特兰","Portland",45.5,-122.7,"America/Los_Angeles","Sight of You","Pale Saints",4],
+ ["Chengdu","成都","Chengdu",30.57,104.06,"Asia/Shanghai","Kaleidoscope","Ringo Deathstarr",1],
+ ["Lisbon","里斯本","Lisboa",38.72,-9.14,"Europe/Lisbon","When the Sun Hits","Slowdive",7],
+ ["Cape Town","开普敦","Kaapstad",-33.92,18.42,"Africa/Johannesburg","Pearl","Chapterhouse",8],
+ ["Taipei","台北","臺北",25.03,121.56,"Asia/Taipei","For Love","Lush",6],
+ ["Jakarta","雅加达","Jakarta",-6.2,106.8,"Asia/Jakarta","Catch the Breeze","Slowdive",0],
+ ["Auckland","奥克兰","Auckland",-36.85,174.76,"Pacific/Auckland","Dreams Burn Down","Ride",5]
+].map(([city,cn,alias,lat,lon,tz,song,band,art],id)=>({id,city,cn,alias,name:'城市选曲',lat,lon,tz,song,band,art}))
+
 const here=()=>fans[sel],clock=c=>new Date().toLocaleTimeString('en-GB',{timeZone:c.tz,hour:'2-digit',minute:'2-digit'})
-let together=false;let sel=0,name=read('name','oli'),mode='',mini=false,earth,session=null,chatOpen=false,notes=read('notes',[]),draftNote,activeFilter='',countTimer,pickFrom='add',current=0,spinning=false,volume=.78,turn=1,selected=0;
+let sel=0,name=read('name',''),mode='',mini=false,earth,chatOpen=false,notes=read('notes',[]),draftNote,activeFilter='',countTimer,pickFrom='add',current=0,spinning=false,volume=.78,selected=0
 let queue=[{key:'line.1',title:'Snow on the Line',artist:'Long Distance',src:'snow.mp3',art:8,duration:105}]
 const song=()=>queue[current],now=()=>audio.currentTime||0
 function fanUI(i){
- if(chatOpen&&session===null&&!peer){drafts[sel]=$('#chatInput').value;$('#chatInput').value=drafts[i]||''}sel=i;const c=here()
- $('#radioInfo').innerHTML=btn('info',art(c.art),'sleeve')+'<h2>'+c.song+'</h2><em>'+c.band+'</em><button class="person" data-a="info" title="'+c.cn+' · '+clock(c)+'">'+c.name+' · '+c.city+'</button>'+btn('listen',icon('phones')+(session===i?(chatOpen?'收起聊天':'继续聊天'):'一起听歌'),'silver')
+ sel=i;const c=here()
+ $('#radioInfo').innerHTML=btn('info',art(c.art),'sleeve')+'<h2>'+esc(c.song)+'</h2><em>'+esc(c.band)+'</em><button class="person" data-a="info">'+c.cn+' · 编辑选曲</button>'+btn('listen',icon('phones')+'城市留言','silver')
  $('#radioInfo .sleeve').id='sleeve';$('#sleeve').setAttribute('aria-label','查看 '+c.city+' 的分享')
  $('#onair').innerHTML=(i===0?[1,2,3]:[1,4,7].map(d=>(i+d)%fans.length)).map(n=>{let a=fans[n];return btn('city',art(a.art)+'<span><b>'+a.city+'</b><em>'+a.band+'</em></span>','friend',n)}).join('')
- if(chatOpen&&session===null&&!peer)renderChat()
+
  $('#stationTime').textContent=c.city+'　·　'+clock(c)
  $('#stationName').textContent=c.name+'  /  '+c.song
  if(mini)$('#showRadio').textContent=c.city+' · '+c.name
 }
 function chooseCity(i,spin=false){closeBox();earth.focus(i,spin)}
-function intro(c){return '<div class="record">'+art(c.art)+'<div><h2>'+c.city+' · '+clock(c)+'</h2><p>'+c.name+' 分享了 '+c.song+' <br>'+c.band+'</p></div></div><p class="quote">“'+c.lines[0]+'”</p>'}
+function intro(c){return '<div class="record">'+art(c.art)+'<div><h2>'+c.city+' · '+clock(c)+'</h2><p>'+c.song+' <br>'+c.band+'</p></div></div>'}
 function page(m,title,inner,cls=''){
  if(!$('#video').hidden)hideVideo()
  if(box.contains($('#toast')))document.body.append($('#toast'));mode=m;box.className=cls;box.innerHTML='<div class="bar"><i class="jewel"></i><span>'+title+'</span><button class="x" data-a="close" aria-label="关闭">×</button></div><div class="sheet">'+inner+'</div>'
@@ -74,24 +76,15 @@ function closeBox(){mode='';clearInterval(countTimer);if(modal.open)modal.close(
 modal.addEventListener('cancel',()=>{mode='';clearInterval(countTimer)})
 modal.onclick=e=>{if(e.target===modal)closeBox()}
 function world(){
- page('world','World · 城市电台','<input type="search" id="search" placeholder="搜索城市、乐迷或乐队" aria-label="搜索"><div class="options">'+btn('scope','全球','tab active',0)+btn('scope','中国','tab',1)+'</div><div id="results"></div><p class="small">乐迷均为演示角色，时间显示当地时刻。</p>')
+ page('world','World · 城市电台','<input type="search" id="search" placeholder="搜索城市、歌曲或乐队" aria-label="搜索"><div class="options">'+btn('scope','全球','tab active',0)+btn('scope','中国','tab',1)+'</div><div id="results"></div><p class="small">城市电台的曲目由编辑挑选。打开城市留言，读一读从这里寄出的信。</p>')
  $('#search').oninput=results;results()
 }
 function results(){
  const q=$('#search').value.trim().toLowerCase(),local=$('[data-j="1"].tab').classList.contains('active')
- $('#results').innerHTML=fans.filter(c=>(!local||[1,7,11,14].includes(c.id))&&[c.name,c.city,c.cn,c.alias,c.band,c.song].join(' ').toLowerCase().includes(q)).map(c=>btn('city',art(c.art)+'<span><b>'+c.cn+' · '+c.city+'</b><small>'+c.name+' / '+c.band+'</small></span><time>'+clock(c)+'</time>','row',c.id)).join('')||'<p class="empty">这里暂时没人分享音乐。换个词试试。</p>'
+ $('#results').innerHTML=fans.filter(c=>(!local||[1,7,11,14].includes(c.id))&&[c.name,c.city,c.cn,c.alias,c.band,c.song].join(' ').toLowerCase().includes(q)).map(c=>btn('city',art(c.art)+'<span><b>'+c.cn+' · '+c.city+'</b><small>'+c.song+' / '+c.band+'</small></span><time>'+clock(c)+'</time>','row',c.id)).join('')||'<p class="empty">没有找到对应的城市。换个词试试。</p>'
 }
-function listen(force=false){
- if(session===sel&&force!==true){closeBox();showChat(!chatOpen);return}
- page('listen','Listen together · 一起听歌',intro(here())+'<p class="desc">和 '+here().name+' 约好听哪一首？</p><div class="choices">'+btn('ready',art(song().art)+'<span><b>'+esc(song().title)+'</b><small>'+(current?'继续本机音乐':'原创试听曲 · 1:45')+'</small></span>'+icon('phones'),'row',current)+
- btn('pickListen',icon('folder')+'<span><b>导入本地音乐</b><small>只在本机播放，不上传文件</small></span>','row')+(queue.length>1?btn('listPick',icon('queue')+'从列表中选一首','row'):'')+'</div><p class="small">模拟共听 · 乐迷推荐曲目仅供发现。'+(current?'':'试听曲为原创，和推荐曲目不同。')+'</p>'+btn('chatOnly','只想聊一会儿','textbtn'))
-}
-function ready(n){
- selected=n;let c=here(),s=queue[n]
- page('ready','Listen together','<div class="ready">'+art(s.art)+'<h2>'+esc(s.title)+'</h2><p>'+esc(s.artist)+'</p><div id="count">3</div><p id="prompt">'+c.name+' 在 '+c.cn+' 准备好了</p><div class="actions">'+btn('chooseAgain','重选')+btn('start',icon('play')+((current===n&&now()>.15)?'从此刻一起听':'开始播放'),'glass')+'</div><p class="small">模拟共听 · 由你控制本机的播放进度</p></div>')
- clearInterval(countTimer);let count=3;countTimer=setInterval(()=>{if(mode!=='ready'){clearInterval(countTimer);return}
- if(--count<=0){$('#count').innerHTML=icon('phones');$('#prompt').textContent='准备好了，按下播放就开始。';clearInterval(countTimer)}else $('#count').textContent=count},800)
-}
+function listen(){window.LDClub?.open({city:sel})}
+
 function queueUI(choose=false){
  page(choose?'choose':'queue',choose?'挑一首一起听':'Music Library · 播放列表','<div class="choices">'+queue.map((s,i)=>btn(choose?'ready':'selectTrack',art(s.art)+'<span><b>'+esc(s.title)+'</b><small>'+esc(i?s.artist:'原创试听曲')+'</small></span>'+(i===current?icon('phones'):'')+(s.duration?'<time>'+fmt(s.duration)+'</time>':''),'row'+(current===i?' active':''),i)).join('')+'</div><div class="actions">'+btn(choose?'pickListen':'add',icon('folder')+'导入音乐')+(!choose?btn('pearl','转轮随身听','glass'):'')+'</div><p class="small">可多选或拖入音频。只在本页保留文件，刷新后可重新导入以找回旁注。</p>')
 }
@@ -119,8 +112,7 @@ async function importFiles(files,why){
  if(mode==='note'){toast('先保存正在编辑的旁注。');return}
  if(!hits.length){toast('请选择 MP3、M4A、WAV 等本机音频');return}
  const i=hits[0]
- if(why==='pair'){switchTo(i,false);pairPage();return}
- if(why==='listen'){ready(i);return}
+
  if(why==='restore'){if(draftNote&&hits.some(j=>queue[j].key===draftNote.key)){jump(draftNote);return}closeBox();toast('这份文件与原旁注不匹配，请重新选择原文件。');return}
  if(!audio.paused&&i!==current){selected=i;page('swap','切换音乐','<h2>'+esc(queue[i].title)+'</h2><p class="desc">已添加到本机队列，要中断当前歌曲吗？</p><div class="actions">'+btn('later','排到下一首')+btn('swap','现在播放','glass')+'</div>');return}
  closeBox();switchTo(i,true);toast(hits.length>1?'已导入 '+hits.length+' 首本机音乐':'已导入 · 仅在本机播放')
@@ -133,7 +125,7 @@ document.addEventListener('drop',e=>{e.preventDefault();dragDepth=0;$('#drop').h
 function loadSong(){
  audio.src=song().src;audio.volume=volume;audio.load();refreshPearl()
  $('#artwork').style.cssText=artstyle(song().art);$('#title').textContent=song().title;$('#artist').textContent=song().artist
- $('#tune').textContent=song().title;$('#quietName').textContent=song().title;$('#seek').max=song().duration||0;$('#seek').value=0;syncTime();updatePlay();refreshMarks();renderChat()
+ $('#tune').textContent=song().title;$('#quietName').textContent=song().title;$('#seek').max=song().duration||0;$('#seek').value=0;syncTime();updatePlay();refreshMarks()
 }
 function play(){
  if(!$('#video').hidden)hideVideo()
@@ -142,7 +134,7 @@ function play(){
  return audio.play().then(()=>!audio.paused&&song()===ref).catch(e=>{if(song()===ref&&e.name!=='AbortError')toast(e.name==='NotAllowedError'?'请手动按播放键':'音频无法播放，请检查文件格式并换一首。');return false})
 }
 function switchTo(n,shouldPlay){
- if(n!==current){audio.pause();current=n;loadSong();if(session!==null&&messages.length)announce('你切换到了 '+song().title);pairReset()}
+ if(n!==current){audio.pause();current=n;loadSong()}
  if(shouldPlay)return play()
 }
 function updatePlay(){all('.play').forEach(b=>{b.innerHTML=icon(audio.paused?'play':'pause');b.setAttribute('aria-label',audio.paused?'播放':'暂停')});document.body.classList.toggle('playing',!audio.paused)}
@@ -159,7 +151,7 @@ let lastTrack='',lastTick=0;function syncTime(){
  $('#freqSeek').max=duration;$('#freqSeek').value=t;$('#counter').textContent=fmt(t)
  $('#freqBars').style.setProperty('--played',(duration?t*100/duration:0)+'%')
  if($('#pearlTime'))$('#pearlTime').textContent=fmt(t)+' / '+fmt(duration)
- $('.noteLink').textContent=$('#video').hidden?'把一句话留在 '+fmt(t):'给这支视频留一句话'
+
 }
 $('#freqSeek').oninput=$('#seek').oninput=e=>{audio.currentTime=+e.target.value;syncTime()}
 audio.ontimeupdate=syncTime;audio.onloadedmetadata=()=>{song().duration=audio.duration;syncTime();refreshMarks()}
@@ -188,7 +180,7 @@ function storeNote(){
  refreshMarks();archive();toast(saved?'已留在 '+(n.time===null?n.title:fmt(n.time)):'浏览器存储不可用，仅本页保留')
 }
 function archive(){
- page('archive','Archive · 歌里的话','<h2>留在歌里的话</h2><p class="desc">你的私人旁注　/　'+notes.length+' 条</p><div class="noteList">'+notes.map(n=>'<article class="memo"><div class="row">'+art(n.art)+'<span><b>'+esc(n.title)+'</b><small>'+esc(n.author)+' · '+esc(n.date)+'</small></span>'+btn('jump',icon('play')+(n.time===null?(n.video?'预览':'整首'):fmt(n.time)),'stamp',n.id)+'</div><p>'+esc(n.text)+'</p><div class="manage">'+btn('editNote','编辑','textbtn',n.id)+btn('remove','删除','textbtn',n.id)+'</div></article>').join('')+'</div>'+(!notes.length?'<p class="quote">“我听见雪花的声音。”</p><p class="small">听到想记住的地方，按「留在歌里」。你也可以从自己发出的气泡里留下一句。</p>':'')+'<div class="actions">'+btn('note',icon('write')+'在 '+fmt(now())+' 留一句','glass')+'</div>')
+ page('archive','Archive · 歌里的话','<h2>留在歌里的话</h2><p class="desc">你的私人旁注　/　'+notes.length+' 条</p><div class="noteList">'+notes.map(n=>'<article class="memo"><div class="row">'+art(n.art)+'<span><b>'+esc(n.title)+'</b><small>'+esc(n.author)+' · '+esc(n.date)+'</small></span>'+btn('jump',icon('play')+(n.time===null?(n.video?'预览':'整首'):fmt(n.time)),'stamp',n.id)+'</div><p>'+esc(n.text)+'</p><div class="manage">'+btn('editNote','编辑','textbtn',n.id)+btn('remove','删除','textbtn',n.id)+'</div></article>').join('')+'</div>'+(!notes.length?'<p class="quote">“我听见雪花的声音。”</p><p class="small">听到想记住的地方，按「留在歌里」。</p>':'')+'<div class="actions">'+btn('note',icon('write')+'在 '+fmt(now())+' 留一句','glass')+'</div>')
 }
 function jump(n){
  if(n.video){const info=parseVideoLink(n.video);if(info){mountVideo({...info,name:n.title,artist:n.artist});return}}
@@ -197,230 +189,12 @@ function jump(n){
  closeBox();switchTo(idx,false);if(n.time!==null)audio.currentTime=n.time
  play();toast((n.time===null?'':fmt(n.time)+'　')+n.text)
 }
-let messages=[],drafts={},chatEpoch=0,peer=false,channel=null,partner=null
-const peerID=uid(),pairParams=new URLSearchParams(location.search),invitation=pairParams.get('room')||''
-const hostID=pairParams.get('pair')==='1'&&/^[a-z0-9]{12,40}$/.test(invitation)?invitation:peerID
-const isHost=hostID===peerID
-let myReady=false,startedAt=0,hasPlayed=false,starting=false,roomBusy=false
-function trackTag(){
- const key=song().key
- return key==='line.1'||/^local:[a-f0-9]{64}$/i.test(key)?key:''
-}
-function sendPeer(type,extra={}){
- if(!peer||!channel)return
- const to=partner?.id||(!isHost?hostID:null)
- if(!to)return
- channel.postMessage({type,id:peerID,to,who:name,ready:myReady,at:startedAt,played:hasPlayed,
-  tag:trackTag(),duration:Number.isFinite(audio.duration)?audio.duration:0,
-  ...(hasPlayed?{pos:now(),playing:!audio.paused}:{}),...extra})
-}
-function resetRound(){myReady=false;startedAt=0;hasPlayed=false;starting=false}
-function pairReset(){
- resetRound()
- if(peer){sendPeer('here');if(mode==='pair')pairPage();else pairStatus()}
-}
-function dropPartner(){
- partner=null;resetRound();roomBusy=false
-}
-function pairMismatch(){
- if(!partner)return ''
- if(!partner.duration||!Number.isFinite(audio.duration)||!audio.duration)return '等待音频就绪'
- if(trackTag()&&partner.tag&&trackTag()!==partner.tag)return '两边的歌曲不同，请选择同一份音乐'
- if(Math.abs(partner.duration-audio.duration)>.2)return '时长不同，请选择同一份音乐'
- return ''
-}
-function receivePeer(e){
- const m=e.data
- if(!peer||!m||m.id===peerID||m.to!==peerID||(!isHost&&m.id!==hostID))return
- if(partner&&Date.now()-partner.time>8000)dropPartner()
- if(partner&&m.id!==partner.id){
-  if(isHost&&m.type==='hi')channel.postMessage({type:'busy',id:peerID,to:m.id})
-  return
- }
- if(m.type==='busy'){roomBusy=true;pairStatus();return}
- if(m.type==='bye'){dropPartner();pairStatus();return}
- if(!partner&&m.type!==(isHost?'hi':'here'))return
- const wasReady=partner?.ready
- partner={...m,time:Date.now()};roomBusy=false
- if((startedAt||wasReady)&&!m.ready)resetRound()
- if(!isHost&&myReady&&m.ready&&m.at)startedAt=m.at
- if(m.type==='hi')sendPeer('here')
- if(m.type==='message'&&typeof m.text==='string')say(m.text.slice(0,320),false,m.who+' · 另一扇窗',m.pos)
- pairStatus()
-}
-function openPartner(){
- if(!peer||!isHost||partner)return
- const url=new URL(location.href)
- url.searchParams.set('pair','1');url.searchParams.set('room',peerID)
- window.open(url.href,'_blank','noopener')
-}
-function pairPage(){
- if(!peer){
-  try{channel=new BroadcastChannel('ld.listener.room.'+hostID)}catch{toast('当前浏览器暂不支持双窗口。');return}
-  channel.onmessage=receivePeer
-  peer=true;chatEpoch++;session=null;together=false
-  showChat(true);sendPeer('hi')
- }
- page('pair','Two windows · 双窗口共听','<h2>另一扇窗，也在听。</h2><p class="desc">'+(isHost?'从这里打开第二个窗口。':'这是第二个窗口。')+'两边选同一首歌，倒数后分别按播放。后加入的一边会跟上对方的进度。</p>'+(isHost?btn('newWindow','打开第二个窗口','silver'):'')+'<div class="pairbox" id="pairState" role="status"></div>'+titleBar(song())+'<div class="actions">'+btn('pickPair','选择本机文件')+btn('pairReady','我准备好了','glass')+btn('pairPlay','播放并聊天','glass')+'</div>'+btn('exitPair','离开双窗口','textbtn')+'<p class="small">仅同一浏览器内互通。交换昵称、消息、曲目标识、时长、进度和准备状态。音乐文件留在本机，开始后各自控制播放。</p>')
- pairStatus()
-}
-function pairStatus(){
- if(!peer)return
- if(partner&&Date.now()-partner.time>8000)dropPartner()
- const mismatch=pairMismatch()
- if(startedAt&&(!partner?.ready||!myReady||mismatch)){resetRound();sendPeer('here')}
- if(isHost&&myReady&&partner?.ready&&!mismatch&&!startedAt){
-  startedAt=Date.now()+3000;sendPeer('go')
- }
- const left=Math.ceil((startedAt-Date.now())/1000)
- let label=partner?(mismatch||(partner.ready?'同伴已准备':'已连接 · 等待同伴准备')):roomBusy?'两个窗口已连接，请等待空位。':'等待另一个窗口加入…'
- if(startedAt)label=left>0?'一起倒数 · '+left:hasPlayed?(partner.played?'双方已开始播放':'本机已开始 · 等待同伴播放'):partner.played?'同伴已播放，点击跟上':'准备好了，按播放'
- if(mode==='pair'&&$('#pairState')){
-  const state=$('#pairState'),ready=$('[data-a=pairReady]'),start=$('[data-a=pairPlay]'),open=$('[data-a=newWindow]')
-  if(state.textContent!==label)state.textContent=label
-  if(open)open.hidden=!!partner
-  ready.textContent=myReady?(hasPlayed?'结束共听':'取消准备'):'我准备好了'
-  ready.disabled=!myReady&&!!audio.error
-  start.hidden=!startedAt||left>0||hasPlayed
-  start.disabled=starting
-  start.textContent=starting?'正在播放…':partner?.played?'跟上并聊天':'播放并聊天'
- }
- const room=$('#room .roomName')
- if(room)room.textContent=partner?'双窗口 · '+partner.who:'双窗口 · 未连接'
-}
-function togglePairReady(){
- if(myReady){pairReset();return}
- if(audio.error){toast('歌曲无法播放，请换一份文件。');return}
- myReady=true;sendPeer('here');pairStatus()
-}
-async function playPair(){
- pairStatus()
- if(!peer||!partner||!startedAt||startedAt>Date.now()||hasPlayed||starting)return
- const at=startedAt,ref=song(),other=partner
- starting=true;pairStatus()
- const target=other.played?other.pos+(other.playing?(Date.now()-other.time)/1000:0):0
- audio.currentTime=Math.min(Math.max(0,target),Math.max(0,audio.duration-.1))
- const ok=await play()
- if(!peer||startedAt!==at||ref!==song())return
- starting=false
- if(!ok){pairStatus();return}
- hasPlayed=true;sendPeer('played');closeBox();showChat(true);announce('正在共听 · '+ref.title)
-}
-setInterval(()=>{if(peer){pairStatus();sendPeer(partner?'here':'hi')}},1600)
-setInterval(()=>{if(mode==='pair')pairStatus()},250)
-addEventListener('pagehide',()=>{if(peer){sendPeer('bye');dropPartner()}})
-audio.addEventListener('error',()=>{
- if(peer&&myReady)pairReset()
- if(session!==null&&together){together=false;renderChat()}
-})
-function exitPeer(){
- if(!peer)return
- sendPeer('bye');channel.close();channel=null;dropPartner()
- showChat(false);peer=false;chatEpoch++
-}
-
-// Conversations, drafts and reading positions stay in this tab.
-const chats=new Map()
-let visibleLog=null,drawn=0,headerKey=''
-function currentLog(){
- const key=peer?'pair':session??sel
- if(!chats.has(key))chats.set(key,{items:[],scroll:null,turn:1})
- return chats.get(key)
-}
-function savePosition(){
- if(!visibleLog||$('#chat').hidden)return
- const list=$('#messages')
- visibleLog.scroll=list.scrollHeight-list.clientHeight-list.scrollTop<32?null:list.scrollTop
-}
-function showChat(yes){
- if(!yes)savePosition()
- chatOpen=yes;$('#chat').hidden=!yes
- const label=$('#radioInfo [data-a=listen]')
- if(label)label.innerHTML=icon('phones')+(sel===session?(yes?'收起聊天':'继续聊天'):'一起听歌')
- $('#friends').hidden=yes;document.body.classList.toggle('chatting',yes)
- if(yes){
-  $('#chatInput').value=drafts[peer?'pair':session??sel]||''
-  $('#loungelink i').hidden=true;renderChat()
- }
-}
-function messageHTML(m){
- if(m.system)return '<div class="sys">'+esc(m.text)+'</div>'
- return '<div class="msg '+(m.mine?'mine':'')+'"><small>'+esc(m.who)+(m.pos!=null?'　'+fmt(m.pos):'')+'</small><div class="bubble">'+esc(m.text)+'</div>'+(m.mine?btn('clip','留在歌里','clip',m.id):'')+'</div>'
-}
-function renderChat(){
- if(!chatOpen)return
- const c=fans[session]||here(),log=currentLog(),list=$('#messages')
- const head=[peer,c.id,session,together].join('.')
- if(head!==headerKey){
-  headerKey=head
-  $('#room').innerHTML='<span class="roomName">'+(peer?'双窗口共听':c.name+' · '+c.city+' / 模拟')+'</span>'+(peer?btn('pair','准备','textbtn'):session===null?btn('listen','一起听歌','textbtn'):(together?'':btn('upgrade','一起听','textbtn'))+btn('end',together?'结束共听':'离开','textbtn'))
- }
- const changed=visibleLog!==log
- if(changed){savePosition();visibleLog=log;drawn=0;list.replaceChildren()}
- else savePosition()
- messages=log.items
- if(!messages.length){
-  if(!list.childElementCount)list.innerHTML=peer?'<div class="sys">连接后就能在两个窗口间聊天。</div>':'<div class="bubble">'+esc(c.lines[0])+'</div>'
-  return
- }
- if(drawn===messages.length)return
- if(!drawn)list.replaceChildren()
- list.insertAdjacentHTML('beforeend',messages.slice(drawn).map(messageHTML).join(''))
- drawn=messages.length
- list.scrollTop=log.scroll??list.scrollHeight
-}
-function announce(text){messages.push({text,system:true});renderChat()}
-function say(text,mine,who,pos=null){
- const s=song(),meta=mine&&!$('#video').hidden&&typeof videoNote==='function'?videoNote(text):{key:s.key,title:s.title,artist:s.artist,art:s.art}
- messages.push({...meta,id:uid(),text,mine,who,pos:meta.video?null:pos,author:name})
- if(!chatOpen)$('#loungelink i').hidden=false
- renderChat()
-}
-function endRoom(){
- showChat(false);session=null;together=false;chatEpoch++
- $('#loungelink i').hidden=true;fanUI(sel);toast('已离开，聊天和进度留在本页。')
-}
-async function startRoom(i,withMusic=true){
- exitPeer();session=i;together=false
- const token=++chatEpoch,c=fans[i],log=currentLog(),ref=queue[selected]
- turn=log.turn;closeBox();showChat(true)
- if(!messages.length){
-  if(!withMusic)announce('模拟聊天　/　仅本页')
-  say(c.lines[0],false,c.name)
- }
- if(!withMusic)return
- if(audio.ended)audio.currentTime=0
- const ok=!!ref&&await switchTo(selected,true)
- if(token!==chatEpoch||session!==i||peer)return
- if(!ok||song()!==ref){announce('共听未开始，可点「一起听」重新选歌。');return}
- together=true;announce('一起听 · '+ref.title+'　/　仅本页')
- setTimeout(()=>{
-  if(token===chatEpoch&&session===i&&!peer&&together&&song()===ref&&!audio.paused&&turn===1){
-   say(c.lines[1],false,c.name,now());log.turn=++turn
-  }
- },7800)
-}
-function chatSubmit(e){
- e.preventDefault();const inp=$('#chatInput'),text=inp.value.trim();if(!text)return
- if(peer){
-  pairStatus()
-  if(!partner){toast('等待另一个窗口连接，草稿已保留。');return}
- }
- if(!peer&&session===null)startRoom(sel,false)
- const pos=!$('#video').hidden||(audio.paused&&!now())?null:now()
- say(text,true,name,pos);inp.value='';drafts[peer?'pair':session??sel]='';inp.focus()
- if(peer){sendPeer('message',{text,pos});return}
- const qs=window.LD_PROMPTS||[]
- const qi=qs.findIndex(q=>text.includes(q.prompt))
- const answers=['尾音吧，像隔着一扇小窗。','我大概只敢把耳机递过去。','会。公交车也刚好转弯。','我想起以前放学经过的花店。关门以后，花桶留在街边。','我会多坐一站。','给今天陪我走路的人。','好像就在左边口袋里。','我猜是能看见白气的那种冷。','只够说一句「我在」。','有，窗纱在响。','我会跟着最小声的那一条。','想去找第一次给我听这首歌的朋友。','还差一点点，鞋带先湿了。','吉他刚响的时候就认出来了。','教室尽头那一间。窗外是操场。','吉他。有时候想说的话，自己说不出那么响。']
- const token=chatEpoch,c=fans[session],ans=qi!==-1?answers[qi]:/雪|snow/i.test(text)?'你说的是电视上的雪花，还是窗外的？':/你好|嗨|hello|hi\b/i.test(text)?'嗨，来自'+c.cn+'的一声问候。你那里几点了？':/晚安|bye/i.test(text)?'晚安。今晚这首，我会记住的。':c.lines[turn]||['那我想再听一次刚才那几秒。','你会把这首放在一盘磁带的哪一面？','等这首放完，我们再坐一会儿吧。','有些话刚好只有在听歌时才说得出来。'][turn%4]
- currentLog().turn=++turn
- setTimeout(()=>{if(chatEpoch===token&&session===c.id&&!peer)say(ans,false,c.name,together?now():null)},1050+Math.random()*650)
-}
-$('#chatForm').onsubmit=chatSubmit;$('#chatInput').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing)chatSubmit(e)}
+const pairParams=new URLSearchParams(location.search)
+function showChat(yes){if(yes)window.LDClub?.open();else window.LDClub?.close()}
+function pairReset(){window.LDClub?.sourceChanged?.()}
 
 function profile(){
- page('profile','Long Distance · 我们的地球村','<label for="nick">你在这里的名字</label><div class="nick"><input id="nick" maxlength="14" value="'+esc(name)+'">'+btn('saveName','保存','glass')+'</div><div class="choices">'+btn('pair',icon('phones')+'<span>双窗口共听<small>用两个窗口体验真实对话</small></span>','row')+btn('archive',icon('write')+'我的歌曲旁注','row')+btn('quiet',icon('moon')+'纯听模式','row')+btn('touch',icon('touch')+'手感与声音','row')+btn('layout',icon('panels')+'还原窗口布局','row')+'<a class="studioLink" href="studio.html" target="_blank" rel="noopener">Studio　视觉与交互样板</a>'+'</div><p class="small">这是私人演示版。城市中的乐迷与回复为模拟，聊天只留到页面关闭。旁注和昵称保存在此浏览器，文件不会上传。</p>')
+ page('profile','Long Distance · 我们的地球村','<label for="nick">你在这里的名字</label><div class="nick"><input id="nick" maxlength="20" value="'+esc(name)+'">'+btn('saveName','保存','glass')+'</div><div class="choices">'+btn('lounge',icon('phones')+'<span>天涯共此时<small>公共留言、照片和共听</small></span>','row')+btn('archive',icon('write')+'我的歌曲旁注','row')+btn('quiet',icon('moon')+'纯听模式','row')+btn('touch',icon('touch')+'手感与声音','row')+btn('layout',icon('panels')+'还原窗口布局','row')+'<a class="studioLink" href="studio.html" target="_blank" rel="noopener">Studio　视觉与交互样板</a>'+'</div><p class="small">个人旁注、网名与导入的音频保存在本机。只有在共听室点击「发表」才会公开文字或所选附件。</p>')
 }
 function night(set){
  document.body.classList.toggle('midnight',set)
@@ -428,7 +202,7 @@ function night(set){
  earth.paint();if(!pairParams.has('sample'))save('night',set)
 }
 function quiet(){
- closeBox();hideVideo();$('#quiet').hidden=!$('#quiet').hidden;$('#club').inert=!$('#quiet').hidden;$('#pearl').inert=!$('#quiet').hidden;wake();if(!$('#quiet').hidden)$('#quiet [data-a=quiet]').focus()
+ showChat(false); closeBox();hideVideo();$('#quiet').hidden=!$('#quiet').hidden;$('#club').inert=!$('#quiet').hidden;$('#pearl').inert=!$('#quiet').hidden;wake();if(!$('#quiet').hidden)$('#quiet [data-a=quiet]').focus()
 }
 let sleep
 function wake(){if(!$('#quiet').hidden){$('#quiet').classList.remove('asleep');clearTimeout(sleep);sleep=setTimeout(()=>$('#quiet').classList.add('asleep'),3500)}}
@@ -437,23 +211,22 @@ function stepTrack(d){
  if(queue.length<2){if(d<0&&now()>2)audio.currentTime=0;else queueUI();return}
  switchTo((current+queue.length+d)%queue.length,true)
 }
-function toggleChat(){if(session===null&&!peer&&!chatOpen){showChat(true)}else showChat(!chatOpen)}
+function toggleChat(){showChat(!chatOpen)}
 const actions={
- close:closeBox,world,archive,night:()=>{const dark=!document.body.classList.contains('midnight');night(dark);if(!pairParams.has('sample'))save('orbitLights',dark)},profile,quiet,pearl,lounge:toggleChat,chatOnly:()=>startRoom(sel,false),
+ close:closeBox,world,archive,night:()=>{const dark=!document.body.classList.contains('midnight');night(dark);if(!pairParams.has('sample'))save('orbitLights',dark)},profile,quiet,pearl,lounge:toggleChat,chatOnly:listen,
  home:()=>{resetLayout();earth.focus(0)},
  mini:()=>{mini=!mini;$('.radio').hidden=mini;$('#showRadio').hidden=!mini;$('#showRadio').textContent=here().city+' · '+here().name;earth.paint()},
- info:()=>page('info','On air · 乐迷选曲',intro(here())+'<p class="small">模拟乐迷 · '+here().cn+'<br>你可以选择本地文件，或用站内原创曲体验共听。</p><div class="actions">'+btn('chatOnly','聊聊')+btn('listen','一起听歌','glass')+'</div>'),
+ info:()=>page('info','城市电台 · 编辑选曲',intro(here())+'<p class="small">每座城市有一页留言簿。去看看大家都在听什么。</p><div class="actions">'+btn('listen','去城市留言','glass')+'</div>'),
  scope:(j,b)=>{all('.tab').forEach(x=>x.classList.toggle('active',x===b));results()},
  city:j=>chooseCity(+j),spin:()=>chooseCity((sel+1+Math.floor(Math.random()*(fans.length-1)))%fans.length,true),
  prevCity:()=>chooseCity((sel+fans.length-1)%fans.length),nextCity:()=>chooseCity((sel+1)%fans.length),
- chooseAgain:()=>listen(true),upgrade:()=>{if(session!==null&&session!==sel)earth.focus(session);listen(true)},listen,ready:j=>ready(+j),start:()=>startRoom(sel),end:endRoom,
- saveName:()=>{name=$('#nick').value.trim()||'oli';$('#user').textContent=name;save('name',name);closeBox()},
- pair:pairPage,exitPair:()=>{exitPeer();closeBox()},newWindow:openPartner,pickPair:()=>pick('pair'),pairReady:togglePairReady,
- pairPlay:playPair,
+ listen,
+ saveName:()=>{name=$('#nick').value.trim();$('#user').textContent=name||'网名';save('name',name);closeBox()},
+
  queue:()=>queueUI(),listPick:()=>queueUI(true),selectTrack:j=>{closeBox();switchTo(+j,true)},
  add:()=>pick('add'),pickListen:()=>pick('listen'),restore:()=>pick('restore'),swap:()=>{closeBox();switchTo(selected,true)},later:()=>{let track=queue.splice(selected,1)[0];if(selected<current)current--;queue.splice(current+1,0,track);closeBox();toast('已排到下一首')},
  play:()=>audio.paused?play():audio.pause(),prev:()=>stepTrack(-1),next:()=>stepTrack(1),note:()=>editNote(),saveNote:storeNote,
- clip:j=>{let m=messages.find(x=>x.id===j);if(!m?.mine)return;if(m.video){editNote({...m,id:uid(),time:null});return}let {key,title,artist,art,text,author}=m;editNote({id:uid(),key,title,artist,art,text,author,time:m.pos})},
+
  editNote:j=>editNote(notes.find(n=>n.id===j)),jump:j=>jump(notes.find(n=>n.id===j)),
  remove:j=>page('confirm','移除旁注','<p>从本机删除这条旁注？</p><p class="quote">'+esc(notes.find(n=>n.id===j).text)+'</p><div class="actions">'+btn('archive','取消')+btn('confirmRemove','确认删除','glass',j)+'</div>'),
  confirmRemove:j=>{notes=notes.filter(n=>n.id!==j);save('notes',notes);refreshMarks();archive()}
@@ -462,8 +235,7 @@ if(window.visualViewport){
  const sizeChat=()=>{let v=window.visualViewport,offset=Math.max(0,innerHeight-v.height-v.offsetTop);document.body.style.setProperty('--visible',v.height+'px');document.body.style.setProperty('--keyboard',offset+'px');document.body.classList.toggle('keyboard',offset>90&&chatOpen)}
  visualViewport.addEventListener('resize',sizeChat);visualViewport.addEventListener('scroll',sizeChat)
 }
-$('#chatSend').onpointerdown=e=>{if(document.activeElement===$('#chatInput'))e.preventDefault()}
-$('#chatInput').oninput=()=>{drafts[peer?'pair':session??sel]=$('#chatInput').value}
+
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(!b)return
  if(b.dataset.a!=='testTouch'&&b.dataset.a!=='quiet'&&!b.closest('#quiet'))tactile.strike()
@@ -483,7 +255,6 @@ document.addEventListener('keydown',e=>{
  if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.repeat){if(e.code==='KeyF')actions.full();if(e.code==='KeyH')actions.focus()}
 })
 window.addEventListener('storage',e=>{if(e.key==='ld.notes'){notes=read('notes',[]);refreshMarks();if(mode==='archive')archive()}})
-$('#user').textContent=name;fanUI(0);earth=makeEarth($('#surface'),fans,fanUI);const fromGalaxy=!pairParams.has('view')||['sky','galaxy','stars','clusters'].includes(pairParams.get('view'))
+$('#user').textContent=name||'网名';fanUI(0);earth=makeEarth($('#surface'),fans,fanUI);const fromGalaxy=!pairParams.has('view')||['sky','galaxy','stars','clusters'].includes(pairParams.get('view'))
 night(fromGalaxy?read('orbitLights',true):read('night',false));loadSong()
-if(pairParams.get('pair')==='1'){name=name==='oli'?'umi':name+' ②';$('#user').textContent=name;pairPage()}
 

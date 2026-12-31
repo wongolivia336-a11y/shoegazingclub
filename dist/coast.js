@@ -14,25 +14,22 @@ function makeShore({track,ask,locate,visit,library,active}){
  function paintCity(){
   const fan=here(),c=fan.id,link=routes.fromCity(c)
   const carry=parcel?.city===c?parcel:null
-  const updated=[c,carry?.id,carry?.disc,!!peer,session].join('.')
+  const note=window.LDClub?.latest(c)
+  const updated=[c,carry?.id,carry?.disc,note?.id].join('.')
   if(updated===rendered)return
   rendered=updated
   stamp.textContent=fan.cn+'　/　'+clock(fan)
-  cityView.innerHTML='<h1>'+esc(fan.city)+'</h1><p>'+esc(fan.lines[0])+'</p><div class="voice"><i></i>'+esc(fan.name)+'　·　模拟乐迷</div>'
+  cityView.innerHTML='<h1>'+esc(fan.city)+'</h1><p>'+esc(note?(note.text||note.track?.title||'分享了一段现场').slice(0,42):'给这座城市的乐迷留一句话。')+'</p><div class="voice">'+(note?'<i></i>'+esc(note.name)+'　·　城市来信':'城市留言簿')+'</div>'
   const linkName=link.exact?'看 '+describe(link.id,link.disc):'相近推荐 · '+library[link.id].artist
   const tag=carry?describe(carry.id,carry.disc):''
   const same=carry&&link.id===carry.id
-  player.innerHTML='<div class="signalLabel">FROM '+esc(fan.name.toUpperCase())+'</div>'+
+  player.innerHTML='<div class="signalLabel">城市电台　/　编辑选曲</div>'+
    '<div class="selection"><strong>'+esc(fan.song)+'</strong><span>'+esc(fan.band)+'</span></div>'+
-   '<div class="responses">'+btn('shoreChat',carry?(peer?'带去共听室':'聊聊这张'):'聊聊','lit')+
-   btn('listen',icon('phones')+'一起听','shareListen')+'</div>'+
+   '<div class="responses">'+btn('shoreChat',carry?(carry.disc<0?'聊乐队':'聊这张'):'城市留言','lit')+
+   btn('lounge',icon('phones')+'共听室','shareListen')+'</div>'+
    '<div class="follow">'+(same?'':btn('cityArtist',esc(linkName),'seeArtist'))+
     (carry?btn('unpack','回到 '+esc(tag),'unpack'):'')+'</div>'
-  if(carry){
-   const b=player.querySelector('[data-a=shoreChat]')
-   b.textContent=(peer?'带去共听室':carry.disc<0?'聊乐队':'聊这张')
-   b.title='把 '+tag+' 放进聊天草稿'
-  }
+
  }
  // Cities also change while the flight is paused for reduced motion.
  new MutationObserver(()=>{if(active()&&visible)paintCity()}).observe($('#stationName'),{childList:true})
@@ -63,21 +60,8 @@ function makeShore({track,ask,locate,visit,library,active}){
   if(chatOpen)showChat(false)
   visit(locate(id),id,disc)
  }
- function talk(tag){
-  if(!peer&&session!==null&&session!==sel){
-   if(chatOpen)showChat(false)
-   startRoom(sel,false)
-  }else if(!chatOpen)actions.lounge()
-  front(chat)
-  const input=$('#chatInput')
-  if(tag&&!input.value.includes(tag)){
-   const draft=(input.value?input.value+'\n':'')+tag+'　'
-   if(draft.length<=input.maxLength)input.value=draft
-   else toast('已经有一段长草稿，先把它写完吧。')
-   input.dispatchEvent(new Event('input'))
-  }
-  if(!smallDisplay())input.focus({preventScroll:true})
- }
+ function talk(tag){window.LDClub?.open({city:sel,band:parcel?.city===sel?parcel.id:'',draft:tag})}
+ window.addEventListener('ld-letters',()=>{if(visible)paintCity()})
  Object.assign(actions,{
   cityArtist:()=>browse(routes.fromCity(sel)),
   unpack:()=>{if(parcel)browse(parcel)},

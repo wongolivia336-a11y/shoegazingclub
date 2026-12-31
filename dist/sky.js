@@ -321,16 +321,8 @@
  function shareQuestion(i){
   closeBox()
   const p=prompts[i],r=rec[i]
-  if(session===null&&!peer){earth.focus(tie[i]);startRoom(tie[i],false)}
-  if(contains('focused'))setFocus(false)
-  showChat(true);front(chat)
-  const input=$('#chatInput')
   const line=r.artist+'《'+(p?.song||r.record)+'》　'+(p?.prompt||'你还记得第一次听它的地方吗？')
-  if(!input.value.includes(line)){
-   if(input.value.length+line.length<318)input.value=(input.value?input.value+'\n':'')+line
-   else toast('草稿还在，请先把这句话写完。')
-  }
-  input.dispatchEvent(new Event('input'));input.focus()
+  window.LDClub?.open({draft:line,band:Object.keys(window.LD_BANDS).find(k=>window.LD_BANDS[k].artist===r.artist)})
  }
  function introSky(){
   page('gloss','Long Distance · 星图导读','<h2>从低头的人，到一条银河</h2><p class="small">五段往事，十六张唱片与单曲。点年份去听它们的故事。</p>'+chapters.map(([index,year,txt,url,credit])=>'<div class="eraLine">'+btnSky('starGo',year,index)+'<p>'+txt+'</p>'+link(url,credit)+'</div>').join('')+'<div class="actions">'+btnSky('allStars','全部星图','','silver')+btnSky('starGo','从 1984 开始',0,'glass')+'</div>')
@@ -377,7 +369,7 @@
  stage.addEventListener('touchend',endPinch);stage.addEventListener('touchcancel',endPinch)
  const oldLayout=actions.layout;actions.layout=()=>{leave();oldLayout()}
  const oldNight=actions.night;actions.night=()=>{if(skyOn())leave();oldNight()}
- if(pairParams.get('pair')!=='1'){
+ {
   if(initialView==='clusters'||window.LD_BANDS[pairParams.get('band')]?.records)voyage.start(pairParams.get('band'))
   else if(initialView==='galaxy'||initialView==='stars')enter(Number.isInteger(historyIndex)?clampI(historyIndex):3,initialView==='stars')
   else if(initialView==='earth'){enter(3,false,true);travelEarth(true)}

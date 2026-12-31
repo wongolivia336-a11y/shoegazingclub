@@ -447,17 +447,8 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
   if(!smallDisplay())search.focus()
  }
  function chatAbout(){
-  if(session===null&&!peer)shore.take(artist,disc)
-  if(!chatOpen)actions.lounge()
-  front(chat)
-  const input=$('#chatInput'),r=listening()
-  const tag=library[artist].artist+(r?'《'+r.title+'》':'')
-  if(!input.value.includes(tag)){
-   const text=(input.value?input.value+'\n':'')+tag+'　'
-   if(text.length<=input.maxLength)input.value=text
-   else toast('已经有一段长草稿，先把它写完吧。')
-  }
-  input.dispatchEvent(new Event('input'));input.focus()
+  const r=listening()
+  window.LDClub?.open({band:artist,draft:library[artist].artist+(r?'《'+r.title+'》':'')})
  }
  Object.assign(actions,{
   clusters:()=>{if(journeyPhase)directory();else if(shore.onLand())shore.returnTrip();else visit(0)},

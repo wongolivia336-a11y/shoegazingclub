@@ -19,7 +19,6 @@ export function archive(prefix, cache=getCache({namespace:'shoegazingclub-v8'}))
   if(!data)return {state:empty(),etag:null}
   if(!data.blob.etag)throw Error('missing archive etag')
   const state=await new Response(data.stream).json()
-  if(prefix.startsWith('verify/'))console.log('response',data.blob.etag.slice(0,3),data.blob.etag.length,(await head(path)).etag.slice(-6))
   if(!state.rev||!Array.isArray(state.posts))throw Error('invalid archive')
   return {state,etag:data.blob.etag.replace(/^W\//,'')}
  }
@@ -28,7 +27,6 @@ export function archive(prefix, cache=getCache({namespace:'shoegazingclub-v8'}))
  async function transaction(mutate){
   for(let attempt=0;attempt<7;attempt++){
    const {state,etag}=await load()
-   if(prefix.startsWith('verify/'))console.log('read',state.posts.length,etag?.slice(-6))
    const result=mutate(state)
    if(result?.duplicate)return {state,result}
    state.rev=randomUUID()
@@ -37,7 +35,6 @@ export function archive(prefix, cache=getCache({namespace:'shoegazingclub-v8'}))
      allowOverwrite:!!etag,...(etag?{ifMatch:etag}:{})})
    }catch(e){
     if(!/precondition|already exists|alreadyexists|condition.*fail|etag|overwrite|412/i.test(e.name+' '+e.message))throw e
-    if(prefix.startsWith('verify/'))console.log('CAS: ',attempt,state.posts.length,e.name,String(e.message).replace(/[A-Za-z0-9_=-]{12,}/g,'…').slice(0,165))
     await sleep(60*(attempt+1)+Math.random()*85)
     continue
    }

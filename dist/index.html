@@ -2,12 +2,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05060b"><title>Long Distance — Shoegaze Listening Club</title>
 <link rel="icon" href="orbital.svg"><link rel="preload" as="image" href="lane.webp"><link rel="stylesheet" href="club.css"><link rel="stylesheet" href="aqua.css"><link rel="stylesheet" href="galaxy.css"><link rel="stylesheet" href="nightfall.css"><link rel="stylesheet" href="cluster.css"><link rel="stylesheet" href="flight.css"><link rel="stylesheet" href="coast.css"><link rel="prefetch" href="impressions.webp">
-</head><body class="frost">
+<link rel="stylesheet" href="radiance.css"><link rel="stylesheet" href="cinema.css"><link rel="stylesheet" href="salon.css"></head><body class="frost">
 <div id="club"><div id="cosmos" aria-hidden="true"><div id="stardust"></div><div id="occult"></div><div id="afterglow"></div><canvas id="particles"></canvas><canvas id="stream"></canvas></div>
 <header>
 <nav class="navl"><button class="logo" data-a="home" aria-label="Long Distance"><img src="ld.svg" alt=""></button><button data-a="world" title="世界与城市">World</button><button data-a="galaxy" class="gNav" title="银河 · 探索盯鞋乐队">Galaxy</button><button data-a="archive" title="歌曲与时间旁注">Archive</button></nav>
 <button class="word" data-a="home">Long Distance<small>SHOEGAZE LISTENING CLUB</small></button>
-<nav class="navr"><button data-a="lounge" id="loungelink" title="共听休息厅">Lounge<i hidden></i></button><button data-a="night" id="night" aria-label="切换深夜模式"></button><button data-a="profile" class="user"><i class="led"></i><span id="user">oli</span></button></nav>
+<nav class="navr"><button data-a="lounge" id="loungelink" title="共听休息厅">Lounge<i hidden></i></button><button data-a="night" id="night" aria-label="切换深夜模式"></button><button data-a="profile" class="user"><i class="led"></i><span id="user">网名</span></button></nav>
 </header>
 <div id="mast">
 <button data-a="home" class="observatory" title="Long Distance · 银河首页" aria-label="Long Distance · 银河首页"><img alt="" src="orbital.svg"></button>
@@ -65,7 +65,7 @@
  <div class="airTop"><button data-a="world" class="directory"><span data-i="globe"></span>城市索引</button><button data-a="chooseGlobe" class="directory"><span data-i="horizon"></span>展开地球仪</button></div>
  <div class="west"><div id="localTime"></div><div id="listeningCity" aria-live="polite"></div></div>
  <div id="listenerSong" class="east"></div>
- <div class="rotor"><button data-a="prevCity" aria-label="前一座城市" data-i="back"></button><button data-a="spin">转动地球，随机相遇</button><button data-a="nextCity" aria-label="后一座城市" data-i="next"></button></div>
+ <div class="rotor"><button data-a="prevCity" aria-label="前一座城市" data-i="back"></button><button data-a="spin">转动地球，换一座城市</button><button data-a="nextCity" aria-label="后一座城市" data-i="next"></button></div>
 </section>
 <div id="orbit"><section class="instrument" id="device" aria-label="地球仪">
 <div class="product"></div>
@@ -76,18 +76,14 @@
 <svg id="leader" aria-hidden="true"><path></path><circle r="2.6"></circle></svg>
 <section class="left" id="left">
 <div class="window radio">
-<div class="bar"><button class="jewel" data-a="mini" title="收起窗口" aria-label="收起乐迷窗口">−</button><button class="jewel" data-a="zoomRadio" title="放大或还原" aria-label="放大或还原乐迷窗口">+</button><span>Now listening</span><button class="tiny" data-a="info" aria-label="选曲详情">i</button></div>
+<div class="bar"><button class="jewel" data-a="mini" title="收起窗口" aria-label="收起乐迷窗口">−</button><button class="jewel" data-a="zoomRadio" title="放大或还原" aria-label="放大或还原乐迷窗口">+</button><span>City Radio</span><button class="tiny" data-a="info" aria-label="选曲详情">i</button></div>
 <div id="radioInfo"></div></div>
 <button class="glass" hidden id="showRadio" data-a="mini">打开乐迷窗口</button>
 </section>
 <aside class="right" id="right">
-<div id="friends"><button class="foldFans" data-a="foldFans" aria-label="收起或展开乐迷列表" aria-expanded="true" title="收起或展开乐迷列表">⌄</button><button class="eyebrow" data-a="world" title="所有城市">FRIENDS ON AIR<small class="demoLabel">模拟乐迷</small></button><div id="onair"></div>
+<div id="friends"><button class="foldFans" data-a="foldFans" aria-label="收起或展开乐迷列表" aria-expanded="true" title="收起或展开乐迷列表">⌄</button><button class="eyebrow" data-a="world" title="所有城市">CITY RADIO<small class="demoLabel">编辑选曲</small></button><div id="onair"></div>
 <button class="glass random" data-a="spin">Take me somewhere</button></div>
-<section class="window chat" id="chat" hidden>
-<div class="bar"><button class="jewel" data-a="lounge" title="收起聊天" aria-label="收起聊天">−</button><button class="jewel" data-a="zoomChat" aria-label="放大或还原聊天" title="放大或还原">+</button><span>Listening Lounge</span><button data-a="lounge" class="tiny" aria-label="合上聊天">×</button></div>
-<div id="room"></div><div id="messages" aria-live="polite"></div>
-<form id="chatForm"><textarea id="chatInput" rows="1" maxlength="320" placeholder="想到了什么…" aria-label="聊天消息"></textarea><button id="chatSend" type="submit">发送</button></form><button class="noteLink" data-a="note"></button>
-</section></aside>
+<section class="window chat" id="chat" hidden><div class="bar"></div></section></aside>
 <div id="guide" role="group" aria-label="视图和手感">
 <button data-a="globe" aria-pressed="true" title="地球仪 · 拖动地球遇见乐迷"><span data-i="globe"></span>地球仪</button>
 <button data-a="horizon" aria-pressed="false" title="半球 · 拉近看"><span data-i="horizon"></span>半球</button>
@@ -132,4 +128,4 @@
 <noscript><div>请允许 JavaScript 以转动星尘球和地球仪。</div></noscript>
 <script src="earth.js"></script><script src="link.js"></script><script src="feel.js"></script><script src="club.js"></script><script src="studio-controls.js"></script>
 <script src="constellations.js"></script><script src="live-links.js"></script><script src="prompts.js"></script><script src="noctiluca.js"></script><script src="bands.js"></script><script src="three.min.js"></script><script src="track.js"></script><script src="sample.js"></script><script src="silver.js"></script><script src="plates.js"></script><script src="routes.js"></script><script src="coast.js"></script><script src="space.js"></script><script src="drift.js"></script><script src="cluster.js"></script><script src="sky.js"></script>
-</body></html>
+<script src="cinema.js"></script><script src="salon.js"></script></body></html>

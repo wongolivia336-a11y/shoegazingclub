@@ -1,0 +1,98 @@
+// DOM integration only. No browser, YouTube requests, audio, or remote guests.
+import { JSDOM,VirtualConsole } from 'jsdom'
+import { readFileSync } from 'node:fs'
+import { runInContext } from 'node:vm'
+import assert from 'node:assert/strict'
+import { setTimeout as tick } from 'node:timers/promises'
+import { makeClub } from '../server/club.mjs'
+import { empty } from '../server/archive.mjs'
+
+const read=p=>readFileSync('dist/'+p,'utf8')
+const cache=new Map()
+let book=empty()
+const app=makeClub({
+ read:async k=>cache.get(k),write:async(k,v)=>{cache.set(k,v);return true},
+ load:async()=>({state:structuredClone(book)}),
+ transaction:async fn=>{let next=structuredClone(book);const result=fn(next);next.rev=crypto.randomUUID();book=next;return {state:book,result}}
+})
+const errors=[]
+const vc=new VirtualConsole()
+vc.on('jsdomError',e=>errors.push(e.detail??e))
+function client(path){
+ const dom=new JSDOM(read('index.html'),{url:'https://club.example/'+path,runScripts:'outside-only',virtualConsole:vc})
+ const window=dom.window
+ let cookie=''
+ const defs={
+  ResizeObserver:class{observe(){}}, matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}}),
+  scrollTo(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){}, TextEncoder,TextDecoder,AbortSignal,
+  fetch:async (url,settings={})=>{
+   if(url==='shell.bin')return new Response(readFileSync('dist/shell.bin'))
+   assert(String(url).startsWith('/api/club?'))
+   const req=new Request(new URL(url,window.location),{...settings,headers:{...settings.headers,cookie,origin:window.location.origin,host:window.location.host}})
+   const resp=await app(req)
+   if(resp.headers.has('set-cookie'))cookie=resp.headers.get('set-cookie').split(';')[0]
+   return resp
+  }
+ }
+ window.HTMLCanvasElement.prototype.toDataURL=()=> 'data:,'
+ window.HTMLCanvasElement.prototype.getContext=function(k){
+  if(k!=='2d')return null
+  const image=(w,h)=>({width:w,height:h,data:new Uint8ClampedArray(w*h*4)})
+  return new Proxy({canvas:this,createImageData:image,getImageData:(x,y,w,h)=>image(w,h)}, {get:(o,k)=>o[k]||(()=>({addColorStop(){}}))})
+ }
+ window.HTMLMediaElement.prototype.load=window.HTMLMediaElement.prototype.pause=()=>{}
+ window.HTMLMediaElement.prototype.play=async()=>{}
+ window.HTMLElement.prototype.scrollIntoView=()=>{}
+ window.HTMLElement.prototype.animate=()=>({cancel(){}})
+ window.HTMLDialogElement.prototype.showModal=function(){this.open=true}
+ window.HTMLDialogElement.prototype.close=function(){this.open=false}
+ Object.assign(window,defs)
+ const ctx=dom.getInternalVMContext()
+ for(const tag of window.document.querySelectorAll('script[src]')){
+  const file=tag.getAttribute('src')
+  runInContext(read(file),ctx,{filename:file})
+ }
+ const el=s=>window.document.querySelector(s)
+ return {dom,window,el,run:src=>runInContext(src,ctx)}
+}
+const a=client('?club=1'),b=client('?view=earth')
+try{
+ await tick(60)
+ assert(!a.el('#salon').hidden)
+ assert(b.el('#salon').hidden)
+ assert.equal(a.el('#signalState').className,'connected')
+ a.el('#penName').value='Test A'
+ a.el('#letter').value='<i>Hello</i>'
+ a.el('#address').value='5'
+ a.el('#mail').requestSubmit()
+ await tick(60)
+ assert.equal(book.posts.length,1,a.el('#mailHint').textContent)
+ b.window.LDClub.open({city:5})
+ await tick(60)
+ assert.equal(b.el('.letterBody p').textContent,'<i>Hello</i>')
+ assert(!b.el('.letterBody i'))
+ assert.equal(b.window.LDClub.latest(5).text,'<i>Hello</i>')
+ assert(!b.el('[data-do="remove"]'))
+ b.el('[data-do="reply"]').click()
+ b.el('#penName').value='Test B'
+ b.el('#letter').value='Hello back'
+ b.el('[data-do="song"]').click()
+ b.el('#mail').requestSubmit()
+ await tick(60)
+ assert.equal(book.posts.length,2)
+ assert.equal(book.posts[1].reply,book.posts[0].id)
+ a.window.LDClub.close()
+ a.el('.skyControl [data-a=lounge]').click()
+ await tick(60)
+ assert.equal(a.el('#onStage').hidden,false)
+ a.el('[data-do="join"]').click()
+ assert(a.el('[data-do="detach"]'))
+ a.el('[data-do="detach"]').click()
+ a.el('[data-do="close"]').click()
+ a.run('actions.video()')
+ assert(a.el('#linkForm'))
+ a.run('closeBox();actions.world()')
+ assert.equal(a.window.document.querySelectorAll('#results button').length,17)
+ if(errors.length)throw errors[0]
+ console.log('Two independent DOM sessions posted, received, replied and joined a timed cue. 17 stations OK.')
+}finally{a.window.close();b.window.close()}
