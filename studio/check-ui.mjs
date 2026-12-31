@@ -98,6 +98,7 @@ try{
  a.el('[data-do="close"]').click()
  a.el('.skyLinks [data-a=shows]').click()
  assert.equal(a.window.document.querySelectorAll('.showPick').length,20)
+ assert(a.el('.showPick small').textContent.split('KEXP').length<=2)
  a.el('.liveTop [data-a=video]').click()
  assert(a.el('#linkForm'))
  a.run('closeBox();actions.livePick(0)')
@@ -126,6 +127,7 @@ try{
  a.run("actions.credits('galaxie')")
  assert.equal(a.window.document.querySelectorAll('.albumShelf a').length,3)
  assert(a.el('.plateTools [data-a=personalPlate]'))
+ assert(a.el('.bandHeading a'))
  a.el('#modal .x').click()
  assert.equal(a.window.document.querySelectorAll('#signals button').length,6)
  assert.equal(a.window.document.querySelectorAll('#journey [aria-label]').length,2)
@@ -133,6 +135,18 @@ try{
  a.run('closeBox();actions.world()')
  assert.equal(a.window.document.querySelectorAll('#results button').length,17)
  await tick(60) // finish the asynchronous feed refresh before disposing both DOMs
+ if(errors.length)throw errors[0]
+ const studio=client('?sample=1&view=sky')
+ try{
+  // A direct lounge link and the Studio tab must both use the sky backdrop.
+  const lounge=client('?view=lounge')
+  try{
+   await tick(50)
+   assert(lounge.window.document.body.classList.contains('stargazing'))
+   assert(!lounge.el('#salon').hidden)
+  }finally{lounge.window.close()}
+  assert(studio.window.document.body.classList.contains('stargazing'))
+ }finally{studio.window.close()}
  if(errors.length)throw errors[0]
  console.log('Two independent DOM sessions posted, received, replied and joined a timed cue. 17 stations OK.')
 }finally{a.window.close();b.window.close()}

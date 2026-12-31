@@ -413,9 +413,9 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
   const b=library[id],c=b.photo
   const concerts=shows.filter(x=>x.bandId===id)
   page('credits','乐队档案','<div class="catalogue">'+
-   '<img src="portraits/'+id+'.webp" alt="'+esc(c.caption)+'"><h2>'+esc(b.artist)+'</h2><p>'+esc(b.bio)+'　'+link(b.source,'资料出处 ↗')+'</p>'+
+   '<img src="portraits/'+id+'.webp" alt="'+esc(c.caption)+'"><div class="bandHeading"><h2>'+esc(b.artist)+'</h2>'+link(b.source,'资料出处 ↗')+'</div><p>'+esc(b.bio)+'</p>'+
    '<p class="small">'+esc(c.caption)+' · '+link(c.source,c.license?'Wikimedia Commons':new URL(c.source).hostname.replace(/^www\./,''))+
-   (c.license?'<br>'+esc(c.author)+'　'+link(c.licenseURL,c.license)+' · 缩放、转码与网页调色沿用原许可。':' · 档案索引缩略图，权利归原作者。')+'</p>'+
+   (c.license?'<br>'+esc(c.author)+'　'+link(c.licenseURL,c.license)+' · 已缩放、转码和调色，沿用原许可。':' · 缩略图版权归原作者。')+'</p>'+
    '<div class="plateTools">'+plates.bandButton(id)+'<small>仅本机预览</small></div>'+
    '<div class="albumShelf">'+b.records.map(r=>'<p><time>'+r.year+'</time>'+link(r.url,r.title+' ↗')+'</p>').join('')+'</div>'+
    '<p class="small">年份按首版，部分链接指向再版。</p>'+

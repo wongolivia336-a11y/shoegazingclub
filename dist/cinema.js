@@ -10,8 +10,8 @@
  const readable=t=>t>=3600?Math.floor(t/3600)+':'+pad(Math.floor(t/60)%60)+':'+pad(Math.floor(t)%60):fmt(t)
  const trim=(s,n=128)=>typeof s==='string'?s.trim().slice(0,n):''
  const button=document.createElement('button')
- button.id='ytDock';button.dataset.a='video';button.title='YouTube 链接'
- button.setAttribute('aria-label',button.title)
+ button.id='ytDock';button.dataset.a='video'
+ button.setAttribute('aria-label','YouTube 链接')
  button.innerHTML=icon('video')+'<span>YouTube</span>'
  $('#receiver .postscript').prepend(button)
 

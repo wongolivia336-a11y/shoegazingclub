@@ -203,16 +203,14 @@ const initialView=new URLSearchParams(location.search).get('view')||read('view',
 if(initialView==='horizon'||initialView==='night')setView(true)
 if(initialView==='pearl')openPearl()
 if(initialView==='night')night(true)
-if(initialView==='lounge')showChat(true)
 if(pairParams.has('sample')&&parent!==window){
  night(false)
  window.addEventListener('message',e=>{
-  if(e.origin!==location.origin||e.source!==parent||!['globe','horizon','lounge','pearl','night'].includes(e.data))return
+  if(e.origin!==location.origin||e.source!==parent||!['globe','horizon','pearl','night'].includes(e.data))return
   if(!$('#quiet').hidden)quiet()
   resetLayout()
   night(e.data==='night')
   if(e.data==='night'||e.data==='horizon')setView(true)
-  if(e.data==='lounge')showChat(true)
   if(e.data==='pearl')openPearl()
  })
 }

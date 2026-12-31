@@ -293,7 +293,9 @@
   const choices=live.map((s,i)=>({s,i})).sort((a,b)=>(b.i===n)-(a.i===n))
   page('shows','Live　/　'+live.length,'<div class="liveTop"><small>YouTube 播放时暂停本地音乐</small>'+btnSky('video','粘贴链接','','textbtn')+'</div>'+choices.map(({s,i})=>{
    const related=rec.findIndex((v,k)=>findShow(k)===i)
-   return btnSky('livePick',(related!==-1?tile(related):icon('video'))+'<span><b>'+esc(s.artist)+'</b><small>'+esc(s.host)+'　/　'+esc(s.title)+'</small></span>'+icon('play'),i,'row showPick')
+   const host=s.host.replace(/ Official$/,'')
+   const caption=s.title.includes(host)||host.includes(s.artist)?s.title:host+' · '+s.title
+   return btnSky('livePick',(related!==-1?tile(related):icon('video'))+'<span><b>'+esc(s.artist)+'</b><small>'+esc(caption)+'</small></span>'+icon('play'),i,'row showPick')
   }).join(''))
  }
  function showLive(j){
@@ -316,7 +318,7 @@
   page('dossier',related,'<div class="bio"><div class="record">'+tile(i)+'<div><small>'+r.year+'　/　'+esc(r.city)+'</small><h2>'+esc(r.artist)+'</h2><em>'+esc(r.record)+'</em></div></div><p>'+esc(r.text)+'　'+link(r.source,r.credit)+'</p>'+extra+
    '<div class="actions">'+liveBtn+'</div>'+(n!==-1?'<small class="gigCredit">'+esc(live[n].title)+'　'+link(live[n].source,live[n].host)+'</small>':'')+
    (p?'<div class="quote"><small>'+link(p.source,'听一首 · '+p.song)+'</small>'+esc(p.prompt)+'</div>':'')+
-   '<div class="actions">'+btnSky('add',icon('folder')+'导入歌曲','','silver')+btnSky('skyTalk','聊这张',i,'glass')+'</div><div class="bioNext">相关唱片</div>'+nextLink(k)+(i===3?nextLink(7):'')+'<p class="small">封套是为这一站创作的意象图。资料来源可点开阅读。</p></div>')
+   '<div class="actions">'+btnSky('add',icon('folder')+'导入歌曲','','silver')+btnSky('skyTalk','聊这张',i,'glass')+'</div><div class="bioNext">相关唱片</div>'+nextLink(k)+(i===3?nextLink(7):'')+'<p class="small">本站原创意象图，非官方封套。</p></div>')
  }
  function shareQuestion(i){
   closeBox()
@@ -372,22 +374,23 @@
   if(initialView==='clusters'||window.LD_BANDS[pairParams.get('band')]?.records)voyage.start(pairParams.get('band'))
   else if(initialView==='galaxy'||initialView==='stars')enter(Number.isInteger(historyIndex)?clampI(historyIndex):3,initialView==='stars')
   else if(initialView==='earth'){enter(3,false,true);travelEarth(true)}
-  else if(initialView==='dust'||initialView==='sky'||(!pairParams.has('view')&&!pairParams.has('sample')))enter(3,false,true)
+  else if(initialView==='dust'||initialView==='lounge'||initialView==='sky'||(!pairParams.has('view')&&!pairParams.has('sample')))enter(3,false,true)
  }
  flag('frost',false)
  if(pairParams.has('sample')&&parent!==window)window.addEventListener('message',e=>{
   if(e.origin!==location.origin||e.source!==parent)return
-  if(['sky','clusters','galaxy','earth'].includes(e.data)){
+  if(['sky','clusters','galaxy','earth','lounge'].includes(e.data)){
    if(chatOpen)showChat(false)
    if(!$('#quiet').hidden)quiet()
    if(!tv.hidden)hideVideo()
    pearlPanel.hidden=true
    closeBox()
-   if(e.data==='earth')travelEarth(true)
+   if(e.data==='lounge'){enter(3,false,true);showChat(true)}
+   else if(e.data==='earth')travelEarth(true)
    else if(e.data==='sky')toHome()
    else if(e.data==='clusters')visit(0)
    else enter(3)
-  }else if(['globe','horizon','pearl','lounge','night'].includes(e.data))leave()
+  }else if(['globe','horizon','pearl','night'].includes(e.data))leave()
  })
 })()
 
