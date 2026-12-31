@@ -36,7 +36,7 @@ export function archive(prefix, cache=getCache({namespace:'shoegazingclub-v8'}))
      allowOverwrite:!!etag,...(etag?{ifMatch:etag}:{})})
    }catch(e){
     if(!/precondition|already exists|alreadyexists|condition.*fail|etag|overwrite|412/i.test(e.name+' '+e.message))throw e
-    if(prefix.startsWith('verify/'))console.log('CAS: ',attempt,state.posts.length,e.name)
+    if(prefix.startsWith('verify/'))console.log('CAS: ',attempt,state.posts.length,e.name,String(e.message).replace(/[A-Za-z0-9_=-]{12,}/g,'…').slice(0,165))
     await sleep(60*(attempt+1)+Math.random()*85)
     continue
    }

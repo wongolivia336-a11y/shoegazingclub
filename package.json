@@ -8,7 +8,7 @@
     "test": "node studio/check-club.mjs"
   },
   "dependencies": {
-    "@vercel/blob": "latest",
-    "@vercel/functions": "latest"
+    "@vercel/blob": "3.0.1",
+    "@vercel/functions": "4.0.10"
   }
 }
