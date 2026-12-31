@@ -19,8 +19,9 @@ export function archive(prefix, cache=getCache({namespace:'shoegazingclub-v8'}))
   if(!data)return {state:empty(),etag:null}
   if(!data.blob.etag)throw Error('missing archive etag')
   const state=await new Response(data.stream).json()
+  if(prefix.startsWith('verify/'))console.log('response',data.blob.etag.slice(0,3),data.blob.etag.length,(await head(path)).etag.slice(-6))
   if(!state.rev||!Array.isArray(state.posts))throw Error('invalid archive')
-  return {state,etag:data.blob.etag}
+  return {state,etag:data.blob.etag.replace(/^W\//,'')}
  }
  // Only the caller's successful conditional write becomes visible. No in-memory
  // locks: two Vercel instances can commit at the same time.
@@ -32,7 +33,7 @@ export function archive(prefix, cache=getCache({namespace:'shoegazingclub-v8'}))
    if(result?.duplicate)return {state,result}
    state.rev=randomUUID()
    try{
-    await put(path,JSON.stringify(state),{access,contentType:'application/json',
+    await put(path,JSON.stringify(state),{access,contentType:'application/octet-stream',
      allowOverwrite:!!etag,...(etag?{ifMatch:etag}:{})})
    }catch(e){
     if(!/precondition|already exists|alreadyexists|condition.*fail|etag|overwrite|412/i.test(e.name+' '+e.message))throw e
