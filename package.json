@@ -1,0 +1,14 @@
+{
+  "name": "long-distance-club",
+  "version": "8.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node studio/build.mjs",
+    "test": "node studio/check-club.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "latest",
+    "@vercel/functions": "latest"
+  }
+}

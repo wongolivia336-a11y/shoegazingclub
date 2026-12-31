@@ -1,0 +1,35 @@
+/* The central pearl is still Noctiluca. Keep its interior dark and expose
+   the two near edges where the spiral arms meet the original membrane. */
+.through #occult::before,
+.through #occult::after{
+ content:"";position:absolute;inset:-1%;pointer-events:none;
+ opacity:var(--rim-light,1);
+}
+.through #occult::before{
+ background:
+  radial-gradient(ellipse 17% 10% at 72% 21%,#eaf1ff52,transparent 84%),
+  radial-gradient(ellipse 18% 13% at 24% 76%,#a1b6ff46,transparent 85%),
+  radial-gradient(closest-side,transparent 50%,#6878b113 58%,#a6b9fd20 70%,#8399ff12 76%,transparent 88%);
+}
+.through #occult::after{
+ background:conic-gradient(from 219deg,#a6bfff8c,transparent 63deg,transparent 130deg,#bcd2ff9c 176deg,transparent 234deg,transparent 309deg,#a6bfff8c);
+ mask-image:radial-gradient(closest-side,transparent 59%,#0005 68%,#0008 72%,#0004 76%,transparent 82%);
+}
+.through .knot{
+ background:radial-gradient(ellipse closest-side,#e5ebff48 1%,#9bbdff24 19%,#889eed0e 53%,transparent 89%);
+}
+.through .knot i{
+ box-shadow:0 0 5px 3px #fff,0 0 15px 6px #dae8ffcf,0 0 42px 16px #a0bbff52;
+}
+.through .knot i::before,.through .knot i::after{
+ width:clamp(32px,4.3vw,76px);
+ background:linear-gradient(90deg,transparent,#c1d5ff63 22%,#fff 50%,#c1d5ff63 78%,transparent);
+}
+.through .knot i::after{width:clamp(24px,3.1vw,46px)}
+.through .knot span{
+ text-shadow:0 1px 4px #03040a,0 1px 8px #030616,0 1px 14px #070719,0 0 20px #000;
+}
+@media(max-aspect-ratio:7/10){
+ .through #occult::before,.through #occult::after{rotate:-37deg}
+ .through .knot i{width:4px;height:4px;box-shadow:0 0 4px 2px white,0 0 13px 4px #b7c9ffab}
+}

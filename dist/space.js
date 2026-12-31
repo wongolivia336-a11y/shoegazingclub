@@ -17,12 +17,16 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
  const mapTall=[[.187,.188],[.815,.204],[.157,.744],[.803,.746],[.50,.127],[.463,.792]]
  let W=1,H=1,aspect=1,pixel=1,curve,renderer,ctx,bitmap,buf,ink
  const eye=new T.Vector3(),tmp=new T.Vector3()
+ const velocity=new T.Vector3(),lastEye=new T.Vector3()
+ let rolling=false
  const vert=`
   attribute vec3 aPlate;
   attribute vec3 aStar;
+  uniform vec3 uVelocity;
   uniform float uGather, uTime, uGain, uSize, uTurn, uNear;
   varying vec3 vTone;
   varying float vFlare;
+  varying vec3 vTrail;
   void main(){
     float f=clamp(uGather*1.32-aStar.z*.32,0.,1.);
     f=f*f*(3.0-2.0*f);
@@ -37,28 +41,49 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
     float nearGain=smoothstep(.06,.48,d);
     float flux=uGain*nearGain*aStar.x*(.84+.16*sin(uTime*(1.+aStar.z)+aStar.z*161.));
     vTone=mix(vec3(.53,.63,1.),vec3(1.,.99,1.),aStar.z)*flux;
-    gl_PointSize=clamp(size*uSize*mix(1.,clamp(sqrt(1.42/max(.1,d)),.65,3.),uNear),1.,32.);
+    float width=clamp(size*uSize*mix(1.,clamp(sqrt(1.42/max(.1,d)),.65,3.),uNear),1.,32.);
+    vTrail=vec3(1.,0.,1.);
+    if(uNear>.5 && d>.06){
+      // Project camera velocity into the image plane. Only the nearest stars
+      // receive a short exposure along their actual optical flow.
+      vec2 flow=(uVelocity.xy+q.xy*uVelocity.z/d)*vec2(-1.,1.);
+      float speed=length(flow);
+      float stretch=1.+min(2.65, .16*speed/d)*(1.-smoothstep(.55,2.1,d));
+      if(speed>.001) vTrail=vec3(flow/speed,stretch);
+    }
+    gl_PointSize=min(40.,width*vTrail.z);
+    vTone*=inversesqrt(vTrail.z);
   }`
  const frag=`
   varying vec3 vTone;
   varying float vFlare;
+  varying vec3 vTrail;
   void main(){
     vec2 uv=gl_PointCoord-.5;
+    if(vTrail.z>1.) uv=vec2(dot(uv,vTrail.xy),dot(uv,vec2(-vTrail.y,vTrail.x))*vTrail.z);
     float rr=dot(uv,uv);
     float light=mix(exp(-16.*rr),exp(-73.*rr)+.14*exp(-15.*rr),vFlare);
+    if(vFlare>.5){
+      vec2 ray=exp(-abs(uv)*52.);
+      light+=.16*(ray.x+ray.y)*(1.-smoothstep(.035,.24,rr));
+    }
     gl_FragColor=vec4(vTone*light,1.);
   }`
- function geometry(kind,n){
+ function geometry(kind,n,type=0){
   const xyz=new Float32Array(n*3),plate=new Float32Array(n*3),stars=new Float32Array(n*3)
   for(let i=0;i<n;i++){
    const j=3*i
    let x,y,z
    if(kind===0){
-    // A tilted spiral made of several broken arms, a bright nucleus and an outer mist.
-    const r=Math.pow(random(),1.46),a=TAU*(i%3)/3+5.8*r+.42*normal()+random()*.4
-    const u=r*Math.cos(a)+normal()*.047,v=r*Math.sin(a)*.39+normal()*(.08+r*.06)
-    x=u*1.22;y=v*.94+.27*u+.059*Math.sin(u*6);z=r*Math.sin(a)*.72+normal()*.10
-    if(i%6===0){x=normal()*.86;y=normal()*.56+.27*x;z=normal()*.85}
+    // Broken arms share a luminous nucleus, each bank with its own
+    // pitch and viewing angle. Dark lanes keep the six knots distinct.
+    const arm=i%6, diffuse=arm>2, wide=diffuse?.26:.052+.116*random()
+    const r=Math.pow(random(),1.53),offset=arm===2?.55:0
+    const a=TAU*(i%4===2&&type===1?2/3:i%2*.5)+(2.92+.5*type)*Math.log(1+5*r)+offset+.08*Math.sin(r*13)+wide*normal()
+    const fog=normal()*(diffuse?.12:.026)
+    const u=r*Math.cos(a)+fog,v=r*Math.sin(a)+normal()*(diffuse?.21:.051)
+    x=u*1.10;y=v*(type===0?.52:type===1?.31:-.57)+.21*u+.038*Math.sin(u*6);z=.76*v+normal()*.098
+    if(i%8===0){x=normal()*.79;y=normal()*.52+.27*x;z=normal()*.82}
     if(i%5===0){
      const angle=TAU*random(),r=.5+.105*normal()+.054*Math.sin(6*angle)
      plate[j]=Math.sin(angle)*r*1.10;plate[j+1]=Math.cos(angle)*r*.79
@@ -71,10 +96,18 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
     x=normal()*1.50;y=normal()*1.22;z=(random()-.5)*interval
     plate[j]=x;plate[j+1]=y;plate[j+2]=z
    }else{
-    // Celestial dust wound around the optical axis. The lens actually passes through it.
-    const a=TAU*random(),r=.38+Math.pow(random(),1.28)*1.20
-    x=r*Math.cos(a);z=r*Math.sin(a)
-    y=.213*z+.32*x+.043*Math.sin(x*8+z*2)+normal()*(i%6===0?.163:.046)
+    // Project two long threads of interstellar dust around the optical opening.
+    // Each filament starts on a different depth plane. Its initial projection
+    // follows the rim, but the parallax is physical as the lens flies through.
+    const strand=i%15,side=(i%2)*Math.PI
+    const s=Math.pow(random(),1.24),u=Math.exp(-s*6.2)
+    const broad=strand>6,off=broad?.23:.029+.005*(strand%4)
+    const wisps=.067*Math.sin(1.91*strand+s*11)+.026*Math.sin(2.4*strand+s*24)
+    const a=side+.30+1.05*u+wisps+off*normal()
+    const r=1.004+2.28*s+.072*Math.sin(strand*2+s*7)+off*normal()
+    z=.22*Math.sin(2*a+strand*.9)+.36*Math.sin(s*TAU*1.17+side)+normal()*(broad?.31:.071)
+    const lens=(focal-z)/focal
+    x=lens*r*Math.cos(a);y=lens*r*Math.sin(a)
     plate[j]=x;plate[j+1]=y;plate[j+2]=z
    }
    xyz[j]=x;xyz[j+1]=y;xyz[j+2]=z
@@ -82,12 +115,17 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
    stars[j]=(.14+.85*q)*(glint?1.7:1)
    stars[j+1]=glint?4+random()*6:1.14+q*1.3
    stars[j+2]=random()
+   if(kind===2){
+    stars[j]*=(i%15>6?.46:1.02)
+    stars[j+1]*=glint?1.33:1.12
+   }
   }
   const g=new T.BufferGeometry()
   for(const [name,data] of [['position',xyz],['aPlate',plate],['aStar',stars]])g.setAttribute(name,new T.BufferAttribute(data,3))
   return g
  }
- const bank=geometry(0,41000),haze=geometry(0,5300),field=geometry(1,4900),ring=geometry(2,22000)
+ const silhouettes=[0,1,2,1,2,0],inclination=[.26,-.59,.36,-.38,.09,-.57]
+ const banks=[0,1,2].map(k=>geometry(0,41000,k)),haze=geometry(0,5300),field=geometry(1,4900),ring=geometry(2,52100)
  // A continuous strip of silver dust curls along the rail. Its fragments are
  // anchored in world space so that foreground flecks overtake the same distant
  // cluster on the outward and the return trip.
@@ -115,7 +153,7 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
  const layers=[]
  let quality=1,slow=0
  function points(parent,geometry,offset,near=0){
-  const uni={uGain:{value:0},uGather:{value:0},uTime:{value:0},uSize:{value:1},uTurn:{value:0},uNear:{value:near}}
+  const uni={uVelocity:{value:velocity},uGain:{value:0},uGather:{value:0},uTime:{value:0},uSize:{value:1},uTurn:{value:0},uNear:{value:near}}
   const material=new T.ShaderMaterial({vertexShader:vert,fragmentShader:frag,uniforms:uni,
    transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending})
   const body=new T.Points(geometry,material)
@@ -125,6 +163,8 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
   return body
  }
  const belt=points(scene,ring,0,1)
+ const occult=document.getElementById('occult')
+ let rim=.297,lastHalo=-1
  const dust=Array.from({length:8},(_,i)=>points(scene,field,i*2.4,1))
  const streams=Array.from({length:6},()=>points(scene,filament(37200),0,1))
  function weave(object,i){
@@ -148,7 +188,7 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
  const nodes=stops.slice(1).map((_,i)=>{
   const root=new T.Group()
   scene.add(root)
-  const members=Array.from({length:5},(_,j)=>points(root,j?haze:bank,0))
+  const members=Array.from({length:5},(_,j)=>points(root,j?haze:banks[silhouettes[i]],0))
   return {root,members,spots:members.map(()=>({x:0,y:0,scale:1})),map:new T.Vector3(),anchor:new T.Vector3()}
  })
  function cpu(){
@@ -171,7 +211,9 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
  }catch{cpu()}
  let badShader=false
  function resize(w,h,rects){
-  W=w;H=h;aspect=w/h
+  W=w;H=h;aspect=w/h;rolling=false
+  const radius=document.getElementById('afterglow')?.offsetWidth/2.745
+  rim=(radius||Math.min(.297*h,.29*w))/H
   camera.aspect=aspect;camera.updateProjectionMatrix()
   const coords=stops.map(([x,y],i)=>new T.Vector3(x*aspect,y,-i*interval))
   curve=new T.CatmullRomCurve3(coords,false,'catmullrom',.44)
@@ -205,10 +247,10 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
  function budget(){
   const fraction=(renderer?1:.58)*quality
   streams.forEach(o=>o.geometry.setDrawRange(0,Math.floor((W<650?22400:37200)*fraction)))
-  bank.setDrawRange(0,Math.round((W<650?25800:41000)*fraction))
+  for(const bank of banks)bank.setDrawRange(0,Math.round((W<650?25800:41000)*fraction))
   haze.setDrawRange(0,Math.round((W<650?2950:5300)*fraction))
   field.setDrawRange(0,Math.round((W<650?2700:4900)*fraction))
-  ring.setDrawRange(0,Math.round((W<650?10800:22000)*fraction))
+  ring.setDrawRange(0,Math.round((W<650?15200:52100)*fraction))
  }
  function set(body,gain,form,size,turn,t){
   body.visible=gain>.0005
@@ -228,15 +270,30 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
     budget()
    }
   }
-  const u=p-.116*Math.sin(TAU*p)
+  // Flatten the mid-flight speed peak without changing any stop.
+  const u=p-.084*Math.sin(TAU*p)-.013*Math.sin(2*TAU*p)
   curve.getPoint(u/6,eye)
   const zoom=smooth(.05,.72,p)
   const retreat=smooth(.02,.98,toward)
+  const halo=Math.round(100*(1-smooth(.02,.65,toward)))
+  if(halo!==lastHalo){
+   occult?.style.setProperty('--rim-light',String(halo/100))
+   lastHalo=halo
+  }
   camera.position.set(eye.x+mx*.023,eye.y-my*.022,eye.z+focal+retreat*1.48)
+  const timeStep=Math.min(.12,Math.max(.004,dt||1/60))
+  const here=camera.position
+  if(rolling&&!reduced.matches){
+   tmp.subVectors(here,lastEye).multiplyScalar(1/timeStep).clampLength(0,17)
+   velocity.lerp(tmp,1-Math.exp(-timeStep*14))
+  }else velocity.set(0,0,0)
+  lastEye.copy(here);rolling=true
   camera.updateMatrixWorld()
-  belt.position.z=.03;belt.rotation.z=Math.sin(t*.13)*.024
-  belt.scale.setScalar(Math.min(1,aspect*1.16))
-  set(belt,(.54+retreat*.54)*(1-smooth(.015,.51,p)),0,1.04,t*.006,t)
+  const orbit=smooth(0,.50,p)
+  belt.rotation.z=(aspect<.70?.65:0)+.018*Math.sin(t*.13)+orbit*.20-retreat*.27
+  belt.scale.set(rim,rim,1)
+  const brightness=Math.min(1.45,rim*H/230)
+  set(belt,brightness*(.83+retreat*.27)*(1-smooth(.015,.49,p)),0,1.08,.014*Math.sin(t*.095),t)
   dust.forEach((d,i)=>{
    const dist=i-u
    set(d,smooth(-.75,.02,dist)*(1-smooth(1.12,3.8,dist))*(.27+.53*zoom),0,1.1,.008*t,t)
@@ -257,7 +314,7 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
    // same groups narrow back into the winding lane. No Z-order recycling.
    const nearGap=1-smooth(.32,1.8,ad)
    const sceneSize=Math.min(.63,Math.max(.25,n.layout[0].w/H))
-   const wideSize=Math.min(W,H)*[.145,.126,.122,.11,.121,.15][i]/H
+   const wideSize=Math.min(W,H)*[.16,.124,.13,.106,.12,.142][i]/H
    const initial=wideSize*(1+(i+1)*interval/focal)
    const ramp=smooth(.01,i?.8:.96,p)
    const clusterSize=lerp(initial,sceneSize,ramp)
@@ -281,7 +338,7 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
     obj.position.set(lerp(rad*Math.cos(orbit),sx,spread),lerp(rad*Math.sin(orbit)*.65,sy,spread),lerp(rad*Math.sin(orbit)*.5,deltaDepth,spread))
     const scale=j?lerp(clusterSize*.21*amount,r.w/H,spread):lerp(clusterSize,r.w/H,plate)
     obj.scale.set(scale,scale,Math.min(.55,scale))
-    obj.rotation.z=(1-plate)*(Math.sin(i*8+j*3)*.42+drift)
+    obj.rotation.z=(1-plate)*(Math.sin(i*8+j*3)*.42+drift+(1-zoom)*inclination[i])
     obj.updateMatrixWorld()
     tmp.setFromMatrixPosition(obj.matrixWorld)
     const sp=n.spots[j],depth=camera.position.z-tmp.z
@@ -290,7 +347,7 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
     tmp.project(camera);sp.x=(tmp.x+1)*W*.5;sp.y=(1-tmp.y)*H*.5
     const high=scale*H/Math.max(.09,depth)*focal
     const light=Math.min(1.17,Math.pow(high/(j?195:487),1.37))
-    const flux=show*(j?.82:1.30)*Math.pow(light,.73)*(1-.84*plate)
+    const flux=show*(j?.82:1.30+.85*(1-zoom))*Math.pow(light,.73)*(1-.84*plate)
     set(obj,flux,plate,.92+.17*nearGap+(1-forward)*1.5,.21*Math.sin(t*.126+i)+.15*j,t)
    }
   }
@@ -322,6 +379,7 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
    const co=Math.cos(spin),si=Math.sin(spin)
    // Cull tenuous, distant knots earlier in software, reserving detail
    // for the advancing stars and the part of the stream in front of us.
+   const motion=near&&velocity.lengthSq()>.04
    const limit=near?1:lerp(1,quality,smooth(1.7,6,baseZ))
    for(let k=0,n=Math.floor(g.drawRange.count*limit)*3;k<n;k+=3){
     let x=xyz[k],y=xyz[k+1],z=xyz[k+2],c=co,s=si
@@ -345,6 +403,17 @@ function makeSilverSpace(canvas, reduced, wakeFrame) {
     const x0=x1|0,y0=y1|0,off=x0+w*y0,dx=x1-x0,dy=y1-y0
     buf[off]+=power*(1-dx)*(1-dy);buf[off+1]+=power*dx*(1-dy)
     buf[off+w]+=power*(1-dx)*dy;buf[off+w+1]+=power*dx*dy
+    if(motion&&depth<1.9&&power>19){
+     const vx=-velocity.x-(x1-w*.5)*velocity.z/focus
+     const vy= velocity.y-(y1-h*.5)*velocity.z/focus
+     const len=Math.sqrt(vx*vx+vy*vy)
+     const count=Math.min(6,Math.floor(len*(1-depth/1.9)*.29/depth),x0,w-x0-1,y0,h-y0-1)
+     for(let j=1;j<=count;j++){
+      const shift=Math.round(j*vx/len)+w*Math.round(j*vy/len)
+      const light=.25*power*(1-j/(count+1))
+      buf[off+shift]+=light;buf[off-shift]+=light
+     }
+    }
     if(size>3.2){
      const light=power*.12
      buf[off-w]+=light;buf[off-1]+=light;buf[off+1]+=light;buf[off+w]+=light

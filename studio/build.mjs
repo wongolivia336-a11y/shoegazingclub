@@ -1,0 +1,6 @@
+import {readdirSync,readFileSync} from 'node:fs'
+import {Script} from 'node:vm'
+import {execFileSync} from 'node:child_process'
+for(const item of readdirSync('dist').filter(n=>n.endsWith('.js')))new Script(readFileSync('dist/'+item,'utf8'),{filename:item})
+for(const file of ['test-flight','test-dust','test-samples'])execFileSync(process.execPath,['studio/'+file+'.cjs'],{stdio:'inherit'})
+await import('./check-club.mjs')

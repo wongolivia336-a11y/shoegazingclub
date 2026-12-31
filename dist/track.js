@@ -5,16 +5,20 @@ function makeFlightTrack(reduced,end=6,start=0) {
  const clamp = value => Math.max(start, Math.min(end, value))
  // Preserve the unsnapped coordinate. Successive trackpad deltas, however small,
  // always count, even when the lens has settled exactly on an artist.
- let source = 'jump'
+ let source = 'jump', wheelDirection = 0
  let travel = 0, goal = 0, lens = 0, velocity = 0, rate = 19
 
  function attract(value, direction) {
   const center = Math.round(value), distance = Math.abs(value - center)
   // A departure responds to the first pixel. Slow only on the approach.
-  if ((value - center) * direction >= 0 || distance >= .125) return value
-  if (distance <= .035) return center
-  const t = (distance - .035) / .09
-  return center + (value - center) * t * t * (3 - 2 * t)
+  const inner = .035, outer = .155
+  if ((value - center) * direction >= 0 || distance >= outer) return value
+  if (distance <= inner) return center
+  // A Hermite shoulder joins the free-motion interval with slope one
+  // and reaches the stop with slope zero. Keep the phase reversible.
+  const span = outer - inner, t = (distance - inner) / span
+  const eased = t * t * ((3 - 2 * t) * outer + (t - 1) * span)
+  return center + Math.sign(value - center) * eased
  }
 
  function steer(to, frequency) {
@@ -29,10 +33,22 @@ function makeFlightTrack(reduced,end=6,start=0) {
  function wheel(px) {
   if (!Number.isFinite(px) || !px) return
   // Interrupt a long programmed flight at the current lens position.
+  const direction = Math.sign(px)
   if (source !== 'wheel') travel = lens
+  else if (direction !== wheelDirection) travel = goal
+  const origin = source === 'wheel' ? goal : lens
   source = 'wheel'
+  wheelDirection = direction
   travel = clamp(travel + px / 500)
-  steer(attract(travel, Math.sign(px)), 19)
+  // Follow a precision trackpad closely. Spread the sudden displacement of
+  // a mechanical detent over more frames, preserving every pixel of travel.
+  const notch = Math.min(1, Math.abs(px) / 110)
+  const speed = 23.5 - 10.25 * notch * notch * (3 - 2 * notch)
+  // Starting one pixel short of a stop must not pay the whole magnetic
+  // offset in the very first frame (e.g. after dragging the range input).
+  const limit = Math.abs(px) / 500 * 1.9
+  const amount = (attract(travel, direction) - origin) * direction
+  steer(clamp(origin + direction * Math.min(limit, Math.max(0, amount))), speed)
  }
 
  function drag(px) {
@@ -41,13 +57,13 @@ function makeFlightTrack(reduced,end=6,start=0) {
   if (source !== 'drag') travel = lens
   source = 'drag'
   travel = clamp(travel + px / 320)
-  steer(travel, 64)
+  steer(travel, 54)
  }
 
  function release() {
   if (source !== 'drag') return
   source = 'release'
-  steer(attract(travel, Math.sign(Math.round(travel) - travel)), 19)
+  steer(attract(travel, Math.sign(Math.round(travel) - travel)), 15)
  }
 
  function jump(value, instant = false) {
