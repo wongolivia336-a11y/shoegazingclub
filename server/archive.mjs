@@ -5,7 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 
 export const partSize = 3 * 1024 * 1024
 export const day = 86400000
-export function fail(status,message){ throw Object.assign(new Error(message),{status}) }
+export function fail(status,message){ throw Object.assign(new Error(message),{status,expose:true}) }
 export function empty(){return {rev:'0',posts:[],tickets:[],reports:{},rates:[]}}
 const access='private'
 

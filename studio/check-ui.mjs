@@ -112,6 +112,7 @@ try{
  console.log('YouTube window, invite, consent and follow integration OK (stub, no media requested)')
  a.run('closeBox();actions.world()')
  assert.equal(a.window.document.querySelectorAll('#results button').length,17)
+ await tick(60) // finish the asynchronous feed refresh before disposing both DOMs
  if(errors.length)throw errors[0]
  console.log('Two independent DOM sessions posted, received, replied and joined a timed cue. 17 stations OK.')
 }finally{a.window.close();b.window.close()}

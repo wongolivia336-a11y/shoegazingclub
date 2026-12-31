@@ -214,7 +214,7 @@ export function makeClub(store){
    }
    return respond({post:result.post,started})
   }catch(e){
-   if(e.status>=400&&e.status<=599)return respond({error:e.message},e.status)
+   if(e.expose&&e.status>=400&&e.status<=599)return respond({error:e.message},e.status)
    console.error('Club unavailable:', e.name)
    return respond({error:'暂时没有连上信箱。草稿还在，请稍后重试。'},503)
   }

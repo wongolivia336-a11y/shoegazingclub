@@ -61,7 +61,7 @@
  }
  function schedule(ms){
   clearTimeout(timer)
-  if(document.hidden)return
+  if(!document||document.hidden)return
   if(chatOpen||host||following||contains('ashore'))timer=setTimeout(poll,ms??(failures?Math.min(30000,3000*failures):following?1700:chatOpen?2900:29000))
  }
  async function poll(force=false){
@@ -223,7 +223,8 @@
   schedule()
  }
  function snapshot(){
-  return cinema.snapshot()||(current===0?{id:'ld:snow',title:'Snow on the Line',seconds:now(),playing:!audio.paused}:null)
+  if(!tv.hidden)return cinema.snapshot()
+  return (current===0?{id:'ld:snow',title:'Snow on the Line',seconds:now(),playing:!audio.paused}:null)
  }
  function stopClips(){list.querySelectorAll('video').forEach(v=>v.pause())}
  function detach(){
@@ -244,7 +245,7 @@
    if(playing===null)return cinema.open({id:s.id,start:s.seconds,title:s.title,large:true})
    return cinema.follow({...s,playing},force)
   }
-  if(!force&&(current!==0||cinema.snapshot()))return false
+  if(!force&&(current!==0||!tv.hidden))return false
   if(!tv.hidden)cinema.stop()
   if(current!==0)switchTo(0,false)
   if(force||Math.abs(now()-s.seconds)>1.1)audio.currentTime=Math.min(s.seconds,audio.duration||105)
@@ -301,6 +302,7 @@
   sentNonce='';track=s;join=true;enclosure();show('发表后，别人可以主动加入共看。')
  }
  function attachSong(){
+  if(!tv.hidden&&!cinema.snapshot()){show('当前视频无法共享，请重新打开链接。',true);return}
   if(cinema.snapshot()){shareVideo();return}
   if(current!==0){
    show('本地音频不上传。可以打开一条 YouTube 链接，或选择站内原创曲。',true);return
