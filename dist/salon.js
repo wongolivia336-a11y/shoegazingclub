@@ -32,7 +32,7 @@
  const action=(key,caption,v='',cl='')=>'<button type="button" data-do="'+key+'" data-id="'+esc(v)+'" class="'+cl+'">'+caption+'</button>'
  const office='/api/club?op='
  let rev='',actor='',posts=[],broadcast=null,offset=0,seenAt=0,host='',following='',online=false
- let view='feed',author='',limit=48,quote='',media=null,track=null,join=false,temporary='',sentNonce='',busy=false
+ let view='feed',author='',limit=48,quote='',media=null,track=null,join=false,sentNonce='',busy=false
  let timer=0,loading=null,failures=0,progress=0,prevKey='',pendingScroll='',filterKey='',lastFocus=null
  const ignored=new Set(read('hiddenLetters',[]))
  const city=()=>route.value.startsWith('c')?+route.value.slice(1):null
@@ -245,7 +245,7 @@
    return cinema.follow({...s,playing},force)
   }
   if(!force&&(current!==0||cinema.snapshot()))return false
-  cinema.stop()
+  if(!tv.hidden)cinema.stop()
   if(current!==0)switchTo(0,false)
   if(force||Math.abs(now()-s.seconds)>1.1)audio.currentTime=Math.min(s.seconds,audio.duration||105)
   if(playing===false)audio.pause()
@@ -259,6 +259,9 @@
  }
  function renderStage(){
   const b=broadcast
+  const label=$('.skyControl [data-a=lounge] span')
+  if(label)label.textContent=host?'领听中':following?'同步中':b?'有人共听':'共听室'
+  flag('inSession',!!host||!!following)
   const id=[b?.post,b?.track?.playing,following,host].join()
   if(id===prevKey)return
   prevKey=id
@@ -286,6 +289,7 @@
  function enclosure(){
   el('#enclosures').innerHTML=(quote?action('unquote','回复 '+esc(byId(quote)?.name||'乐迷')+'　×'):'')+
    (media?action('unfile',esc(media.file.name)+' · '+(media.file.size/1048576).toFixed(1)+' MB　×'):'')+
+   (track?.id==='ld:snow'?action('youtube','换用 YouTube')+action('concert','选 Live'):'')+
    (track?action('untrack',esc(track.title)+' · '+fmt(track.seconds)+'　×')+
     '<label><input type="checkbox" id="withStream" '+(join?'checked':'')+'>同步我的播放进度</label>':'')
   el('#enclosures').hidden=!quote&&!media&&!track
@@ -294,7 +298,7 @@
   const s=cinema.snapshot()
   if(!s)return
   if(!chatOpen)open()
-  track=s;join=true;enclosure();show('发表后，别人可以主动加入共看。')
+  sentNonce='';track=s;join=true;enclosure();show('发表后，别人可以主动加入共看。')
  }
  function attachSong(){
   if(cinema.snapshot()){shareVideo();return}
@@ -302,7 +306,7 @@
    show('本地音频不上传。可以打开一条 YouTube 链接，或选择站内原创曲。',true);return
   }
   track=snapshot();join=true;enclosure()
-  show('发表后，乐迷可以跟随这首原创曲的进度。')
+  show(audio.paused?'当前已暂停。发表后按底部播放键，带大家一起听。':'发表后，乐迷可以跟随这首原创曲的进度。')
  }
  async function attach(f){
   if(!f)return
@@ -319,7 +323,7 @@
     if(!clean)throw Error()
     f=new File([clean],f.name,{type:clean.type})
    }
-   media={file:f};enclosure();show('发表后附件公开 30 天。请确认有权分享，避免透露隐私。')
+   sentNonce='';media={file:f};enclosure();show('发表后附件公开 30 天。请确认有权分享，避免透露隐私。')
   }catch{show('这张图片无法解码。',true)}
  }
  file.onchange=()=>{const f=file.files[0];file.value='';attach(f)}
@@ -385,6 +389,7 @@
    if(op==='latest')bottom()
    if(op==='older'){limit+=48;render()}
    if(op==='jump'){pendingScroll=id;go('')}
+   if(['reply','unfile','unquote','untrack','song','scope'].includes(op))sentNonce=''
    if(op==='reply'&&p){
     quote=id
     if(p.band&&!band()&&city()===null){route.value='b'+p.band;render(true)}
@@ -395,6 +400,8 @@
    if(op==='untrack'){track=null;join=false;enclosure()}
    if(op==='attach')file.click()
    if(op==='song')attachSong()
+   if(op==='youtube'){track=null;join=false;enclosure();actions.video()}
+   if(op==='concert'){track=null;join=false;enclosure();actions.shows()}
    if(op==='play'&&p?.track){detach();endHost();cue(p.track,null)}
    if(op==='join'&&broadcast){
     following=broadcast.post
@@ -426,6 +433,8 @@
   if(e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopPropagation();close()}
  })
  window.addEventListener('pagehide',endHost)
+ audio.addEventListener('playing',stopClips)
+ new MutationObserver(()=>{if(!tv.hidden)stopClips()}).observe(tv,{attributes:true,attributeFilter:['hidden']})
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden){clearTimeout(timer);return}
   if(chatOpen||host||following||contains('ashore'))poll()

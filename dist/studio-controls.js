@@ -159,8 +159,7 @@ function videoNote(text){
  return {id:uid(),key:'yt:'+lastVideo.id,title:lastVideo.name||'YouTube · '+lastVideo.id,artist:lastVideo.artist||here().city+' / Link',art:here().art,time:null,video:lastVideo.url,author:name,text}
 }
 function mountVideo(link){
- closeBox();audio.pause();pairReset()
- if(together){together=false;announce('本机共听已暂停，正在预览链接。')}
+ closeBox();audio.pause()
  if(smallDisplay()&&innerHeight<595&&chatOpen)showChat(false)
  pearlPanel.hidden=true;lastVideo=link
  $('#video .bar span').textContent='YouTube · Link';$('#official').href=link.url

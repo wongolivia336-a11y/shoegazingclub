@@ -218,9 +218,7 @@
   if(active)stop()
   closeBox()
   if(contains('focused'))setFocus(false)
-  audio.pause();pairReset()
-  if(together){together=false;announce('本机共听已暂停。')}
-  if(smallDisplay()&&innerHeight<595&&chatOpen)showChat(false)
+  audio.pause()
   pearlPanel.hidden=true
   lastVideo={id,start:t,url:linkAt(id,t),name:trim(videoName)||text,artist:trim(artist)||'YouTube'}
   const frame=document.createElement('iframe')

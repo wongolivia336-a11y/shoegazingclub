@@ -22,7 +22,9 @@ function client(path){
  const dom=new JSDOM(read('index.html'),{url:'https://club.example/'+path,runScripts:'outside-only',virtualConsole:vc})
  const window=dom.window
  let cookie=''
+ Object.defineProperty(window.document,'hidden',{value:false})
  const defs={
+  YT:{Player:class{destroy(){}}},
   ResizeObserver:class{observe(){}}, matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}}),
   scrollTo(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){}, TextEncoder,TextDecoder,AbortSignal,
   fetch:async (url,settings={})=>{
@@ -91,6 +93,23 @@ try{
  a.el('[data-do="close"]').click()
  a.run('actions.video()')
  assert(a.el('#linkForm'))
+ a.run('closeBox();actions.livePick(0)')
+ const frame=a.el('#screen iframe')
+ assert(frame&&a.el('#video').classList.contains('big'))
+ a.run('actions.zoomVideo()')
+ assert.equal(frame,a.el('#screen iframe'))
+ assert(!a.el('#video').classList.contains('big'))
+ const live=a.window.LDCinema.snapshot()
+ assert.equal(live.id.length,11)
+ a.el('#videoChat').click()
+ assert(a.el('#withStream').checked)
+ a.window.LDCinema.stop()
+ assert(!a.window.LDCinema.follow(live))
+ assert(a.window.LDCinema.follow(live,true))
+ assert(!a.window.LDCinema.follow({...live,id:'testframe00'}))
+ a.window.LDCinema.stop()
+ a.window.LDClub.close()
+ console.log('YouTube window, invite, consent and follow integration OK (stub, no media requested)')
  a.run('closeBox();actions.world()')
  assert.equal(a.window.document.querySelectorAll('#results button').length,17)
  if(errors.length)throw errors[0]

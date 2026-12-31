@@ -191,7 +191,7 @@ function jump(n){
 }
 const pairParams=new URLSearchParams(location.search)
 function showChat(yes){if(yes)window.LDClub?.open();else window.LDClub?.close()}
-function pairReset(){window.LDClub?.sourceChanged?.()}
+
 
 function profile(){
  page('profile','Long Distance · 我们的地球村','<label for="nick">你在这里的名字</label><div class="nick"><input id="nick" maxlength="20" value="'+esc(name)+'">'+btn('saveName','保存','glass')+'</div><div class="choices">'+btn('lounge',icon('phones')+'<span>天涯共此时<small>公共留言、照片和共听</small></span>','row')+btn('archive',icon('write')+'我的歌曲旁注','row')+btn('quiet',icon('moon')+'纯听模式','row')+btn('touch',icon('touch')+'手感与声音','row')+btn('layout',icon('panels')+'还原窗口布局','row')+'<a class="studioLink" href="studio.html" target="_blank" rel="noopener">Studio　视觉与交互样板</a>'+'</div><p class="small">个人旁注、网名与导入的音频保存在本机。只有在共听室点击「发表」才会公开文字或所选附件。</p>')
