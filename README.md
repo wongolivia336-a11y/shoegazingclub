@@ -1,5 +1,7 @@
 # Long Distance · Shoegaze Listening Club
 
+[进入银河](https://shoegazingclub.vercel.app/) · [天涯共此时](https://shoegazingclub.vercel.app/?club=1) · [城市来信](https://shoegazingclub.vercel.app/?view=earth)
+
 地球这一端是听歌的人，星团那一端是录下这些歌的人。银河是两边交会的地方。
 
 从首页往上滚，选择城市读乐迷来信，点编辑选曲里的专辑名，穿过银河去看乐队。反过来，滚到 Galaxie 500，选中《On Fire》，向上滚过银河回到札幌。选「聊这张」写一句话，或从这里回到原来的 CD。
@@ -22,7 +24,7 @@
 
 ## 运行
 
-完整版本需要 Node、Vercel Functions、同项目的私有 Blob 存储和区域 Runtime Cache。在项目根目录配置 [vercel.json](vercel.json)，保持 API 与站点同域，启用 HTTPS。生产和预览使用不同的数据前缀。凭据由平台在连接存储后提供，不提交到 Git。运行 `npm install` 和 `npm run build`。构建会验证星图、路由、访客权限、两套独立 DOM 的收发以及 YouTube 模拟接口，Vercel 构建还会在隔离目录验证存储读写和并发提交。正式更新请先部署预览分支。
+完整版本需要 Node、Vercel Functions、同项目的私有 Blob 存储和区域 Runtime Cache。在项目根目录配置 [vercel.json](vercel.json)，保持 API 与站点同域，启用 HTTPS。生产和预览使用不同的数据前缀。凭据由平台在连接存储后提供，不提交到 Git。运行 `npm install` 和 `npm run build`。构建会验证星图、路由、访客权限、两套独立 DOM 的收发以及 YouTube 模拟接口，Vercel 构建还会在隔离目录验证存储读写和并发提交。正式更新请先部署预览分支。运行 `node studio/check-public.mjs` 从站外检查线上页面、访客身份与空白投稿拦截，检查不会发送留言。
 
 单看静态银河可以在项目根目录执行以下命令，再打开 [本地银河](http://localhost:8000/)。这个命令不提供聊天接口。
 
