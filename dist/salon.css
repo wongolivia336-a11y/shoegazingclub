@@ -137,3 +137,13 @@ body.inSession .skyControl [data-a=lounge] svg{filter:drop-shadow(0 0 5px #b7def
 }
 
 body.keyboard #salon{overflow-y:auto;min-height:110px}
+
+#salon .signoff,#salon .byline{max-width:100%;flex-wrap:wrap;row-gap:0}
+#salon .byline button{overflow-wrap:anywhere}
+#salon .signoff button{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:375px){
+ #salon .tabs{padding-inline:11px;gap:9px;font-size:13px}
+ #salon .postTools{gap:8px}
+ #salon .postTools button svg{display:none}
+ #salon #mailSend{padding-inline:10px}
+}

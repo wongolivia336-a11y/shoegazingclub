@@ -83,7 +83,9 @@
      posts=data.posts
      invalidate()
     }
-    broadcast=data.live&&!ignored.has(data.live.post)?data.live:null
+    const live=data.live&&!ignored.has(data.live.post)?data.live:null
+    // The first cache read may still predate a successful invitation.
+    if(!host||live?.post===host||Date.now()-progress>4000||broadcast?.post!==host)broadcast=live
     if(following){
      if(broadcast?.post!==following){detach();show('这一场共听结束了。')}
      else align(false)
@@ -185,6 +187,7 @@
   if(id)url.searchParams.set('letter',id)
   else if(city()!==null)url.searchParams.set('city',city())
   else if(band())url.searchParams.set('band',band())
+  if(!navigator.clipboard?.writeText){prompt('复制链接',String(url));return}
   navigator.clipboard.writeText(String(url)).then(()=>show('链接已复制，可以发给朋友了。')).catch(()=>{prompt('复制链接',String(url))})
  }
  function go(v,clear=true){
@@ -361,6 +364,7 @@
    text.value='';sentNonce='';media=null;quote='';track=null;join=false;enclosure()
    if(result.started){
     detach();host=result.post.id;progress=Date.now();lastSent=data.track
+    broadcast={name:data.name,host:actor,post:host,track:data.track,time:result.post.time};renderStage()
    }
    show(result.started?'正在领听，换曲或关闭播放器会结束同步。':data.start?'已分享这一秒。当前共听席忙，未开启同步。':'已发表 · 可在「我的」里取回')
    if(city()!==null&&city()!==data.city)route.value=''
@@ -384,7 +388,7 @@
    if(op==='invite'||op==='link')shareUrl(id)
    if(op==='all')go('')
    if(op==='scope')go(id)
-   if(op==='person'){author=id;view='feed';route.value='';render(true)}
+   if(op==='person'){author=id;view='feed';route.value='';to.value='';render(true)}
    if(op==='clearAuthor'){author='';render(true)}
    if(['feed','images','mine'].includes(op)){author='';view=op;render(true)}
    if(op==='write')(!nick.value?nick:text).focus()
@@ -394,7 +398,11 @@
    if(['reply','unfile','unquote','untrack','song','scope'].includes(op))sentNonce=''
    if(op==='reply'&&p){
     quote=id
-    if(p.band&&!band()&&city()===null){route.value='b'+p.band;render(true)}
+    if(!band()&&city()===null){
+     if(p.band)route.value='b'+p.band
+     if(p.city!==null&&to.value==='')to.value=String(p.city)
+     if(p.band)render(true)
+    }
     enclosure();text.focus()
    }
    if(op==='unquote'){quote='';enclosure()}
@@ -432,7 +440,8 @@
  pane.addEventListener('dragenter',e=>{e.preventDefault();e.stopPropagation()})
  pane.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();$('#drop').hidden=true;if(!busy)attach(e.dataTransfer.files[0])})
  pane.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopPropagation();close()}
+  e.stopPropagation()
+  if(e.key==='Escape'&&!e.isComposing){e.preventDefault();close()}
  })
  window.addEventListener('pagehide',endHost)
  audio.addEventListener('playing',stopClips)

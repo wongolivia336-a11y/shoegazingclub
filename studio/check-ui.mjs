@@ -75,7 +75,10 @@ try{
  assert(!b.el('.letterBody i'))
  assert.equal(b.window.LDClub.latest(5).text,'<i>Hello</i>')
  assert(!b.el('[data-do="remove"]'))
+ b.el('#routeFilter').value=''
+ b.el('#routeFilter').dispatchEvent(new b.window.Event('change'))
  b.el('[data-do="reply"]').click()
+ assert.equal(b.el('#address').value,'5')
  b.el('#penName').value='Test B'
  b.el('#letter').value='Hello back'
  b.el('[data-do="song"]').click()
@@ -83,6 +86,8 @@ try{
  await tick(60)
  assert.equal(book.posts.length,2)
  assert.equal(book.posts[1].reply,book.posts[0].id)
+ assert.equal(book.posts[1].city,5)
+ assert(b.el('[data-do="end"]'))
  a.window.LDClub.close()
  a.el('.skyControl [data-a=lounge]').click()
  await tick(60)

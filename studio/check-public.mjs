@@ -22,6 +22,8 @@ const guest=async()=>{
 }
 const [first,second]=await Promise.all([guest(),guest()])
 assert(first.actor!==second.actor)
+// Match normal foreground polling instead of racing the first response.
+await new Promise(resolve=>setTimeout(resolve,2900))
 const res=await request(api+'feed&v='+encodeURIComponent(first.rev),{headers:{cookie:first.cookie}})
 assert.equal(res.status,200)
 const same=await res.json()
