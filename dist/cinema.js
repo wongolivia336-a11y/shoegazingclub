@@ -10,7 +10,7 @@
  const readable=t=>t>=3600?Math.floor(t/3600)+':'+pad(Math.floor(t/60)%60)+':'+pad(Math.floor(t)%60):fmt(t)
  const trim=(s,n=128)=>typeof s==='string'?s.trim().slice(0,n):''
  const button=document.createElement('button')
- button.id='ytDock';button.dataset.a='video';button.title='粘贴 YouTube 链接'
+ button.id='ytDock';button.dataset.a='video';button.title='YouTube 链接'
  button.setAttribute('aria-label',button.title)
  button.innerHTML=icon('video')+'<span>YouTube</span>'
  $('#receiver .postscript').prepend(button)
@@ -25,7 +25,7 @@
  foot.innerHTML='<a id="official" target="_blank" rel="noopener" aria-label="在 YouTube 打开当前时刻">YouTube</a>'+
   '<button type="button" data-a="copyMoment" title="复制此刻的 YouTube 链接">复制此刻</button>'+
   '<button type="button" data-a="video">换链接</button>'+
-  '<button type="button" data-a="inviteRoom" id="videoChat">分享至共听室</button>'
+  '<button type="button" data-a="inviteRoom" id="videoChat" aria-label="分享至共听室" title="分享至共听室">'+icon('phones')+'共听</button>'
  const title=head.querySelector('span'),sizeButton=head.querySelector('.cinemaSize'),official=$('#official')
  const strip=document.createElement('div')
  strip.className='cinemaReadout'
@@ -116,7 +116,7 @@
  function message(s){
   if(s!==active||s.error)return
   const code=frameState(s)
-  const label=({1:'正在播放',2:'暂停',3:'正在缓冲',0:'已结束'})[code]||'点画面播放'
+  const label=({1:'播放中',2:'暂停',3:'缓冲中',0:'已结束'})[code]||'待播放'
   status((s.remote?'共听中 · ':'')+label,code===1?'playing':'')
  }
  function adjust(s){
@@ -170,7 +170,7 @@
   resetPosition(tv)
   flag('cinemaWide',large)
   tv.classList.toggle('big',large)
-  sizeButton.textContent=large?'小窗':'大屏'
+  sizeButton.innerHTML=icon(large?'shrink':'full')
   sizeButton.setAttribute('aria-label',large?'切换至听歌小窗':'展开现场大屏')
   sizeButton.title=large?'收回小窗':'展开现场大屏'
  }
@@ -278,18 +278,17 @@
   videoSheet()
   const form=$('#linkForm')
   const hint=form.querySelector('.small')
-  hint.textContent='保留 YouTube 画面与控件。切到后台或关闭窗口会停止播放。想关掉画面，可导入本地音乐并使用 HOLD。'
   const caption=document.createElement('input')
   caption.type='text'
   caption.maxLength=95
-  caption.placeholder='给朋友看的标题（选填）'
+  caption.placeholder='标题（选填）'
   caption.setAttribute('aria-label','视频标题（选填）')
   form.insertBefore(caption,hint)
   const row=document.createElement('div')
   row.className='cinemaChoices'
   row.innerHTML='<label><input type="radio" value="small" name="viewMode" checked>听歌小窗</label><label><input type="radio" value="wide" name="viewMode">现场大屏</label>'
   form.insertBefore(row,hint)
-  form.querySelector('[type=submit]').textContent='打开播放器'
+  form.querySelector('[type=submit]').textContent='打开'
   const original=form.onsubmit
   form.onsubmit=e=>{
    const wide=form.elements.viewMode.value==='wide'

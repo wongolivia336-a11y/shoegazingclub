@@ -1,57 +1,87 @@
 'use strict'
 const find=s=>document.querySelector(s)
-const display=find('#display')
-const explanations={
- sky:'点地球村遇见乐迷，点星团去翻唱片。独立打开后，在银河前后滚动。',
- clusters:'拖动底部的距离条。悬停或轻触合照摊开唱片，点 CD 选一张带去聊天。',
- galaxy:'拖动唱片翻阅年代，点开档案聊一首歌。独立打开后可用滚轮探索。',
- horizon:'拖动地球，点亮一座城市。按下两侧窗格图标，收起乐迷和推荐曲。',
- globe:'拖地球，或拨动底座滚轴。按左右小键拜访下一位乐迷。',
- pearl:'在外圈划动改变音量。按中间的圆键播放，按 HOLD 只留下声音。',
- lounge:'和真正的乐迷聊天，发一张照片，或邀请朋友一起看片。这里的留言会公开。',
- night:'在银蓝色的地球上找一座城市。窗口可以收起，歌曲会一直放下去。'
+const live=find('#live'),display=find('#display'),frame=display.querySelector('iframe')
+const controls=[...live.querySelectorAll('[data-view]')]
+const sizes=[...document.querySelectorAll('[data-size]')]
+const compact=matchMedia('(max-width: 760px)')
+let phone=false,selected='sky',pending=null
+function size(){
+ const available=live.clientWidth
+ if(!available)return
+ const small=compact.matches||phone
+ const width=small?(compact.matches?Math.max(320,available):390):Math.max(978,available)
+ const height=small?(compact.matches?Math.max(678,Math.min(890,innerHeight-162)):844):Math.max(Math.round(width*.54),Math.min(Math.round(width*.695),innerHeight-171),658)
+ const scale=Math.min(1,available/width,phone&&!compact.matches?Math.max(.7,(innerHeight-176)/height):1)
+ frame.style.width=width+'px';frame.style.height=height+'px'
+ frame.style.transform='scale('+scale+')'
+ display.style.width=Math.floor(width*scale)+'px'
+ display.style.height=Math.round(height*scale)+'px'
+ display.classList.toggle('phone',phone&&!compact.matches)
 }
-if(display){
- const frame=display.querySelector('iframe')
- function size(){
-  const w=display.clientWidth,phone=w<660
-  const width=phone?Math.max(360,w):Math.max(1080,w)
-  const height=phone?Math.min(924,Math.max(844,w+423)):Math.round(width*.646)
-  frame.style.width=width+'px';frame.style.height=height+'px'
-  frame.style.transform='scale('+(w/width)+')';display.style.height=Math.round(w/width*height)+'px'
- }
- new ResizeObserver(size).observe(display);size()
- const controls=document.querySelectorAll('[data-view]')
- for(const button of controls)button.onclick=()=>{
-  const view=button.dataset.view
-  for(const t of controls)t.setAttribute('aria-pressed',String(t===button))
-  frame.contentWindow.postMessage(view,location.origin)
-  find('#open').href='./?view='+view;find('#explain').textContent=explanations[view]
- }
+new ResizeObserver(size).observe(live)
+window.addEventListener('resize',size)
+size()
+for(const button of sizes)button.onclick=()=>{
+ phone=button.dataset.size==='phone'
+ for(const b of sizes)b.setAttribute('aria-pressed',String(b===button))
+ size()
 }
-function soundLabel(){find('#quietKey').textContent=tactile.sound?'关闭轻响':'打开轻响';find('#quietKey').setAttribute('aria-pressed',String(!tactile.sound))}
+function sendView(){
+ if(!pending||frame.contentDocument?.readyState!=='complete')return
+ frame.contentWindow.postMessage(pending,location.origin)
+ pending=null
+}
+frame.addEventListener('load',sendView)
+for(const button of controls)button.onclick=()=>{
+ selected=button.dataset.view
+ for(const b of controls)b.setAttribute('aria-pressed',String(b===button))
+ pending=selected
+ sendView()
+ const open=find('#open')
+ open.href='./?view='+selected
+ open.setAttribute('aria-label','在新标签页打开'+button.textContent)
+ frame.title='Long Distance · '+button.textContent
+ find('#explain').hidden=selected!=='lounge'
+}
+function soundLabel(){
+ const b=find('#quietKey')
+ b.textContent=tactile.sound?'静音':'开声'
+ b.setAttribute('aria-pressed',String(tactile.sound))
+}
 soundLabel()
-find('#quietKey').onclick=()=>{tactile.set('click',!tactile.sound);soundLabel();tactile.strike('tick')}
+find('#quietKey').onclick=()=>{
+ tactile.set('click',!tactile.sound)
+ soundLabel()
+ tactile.strike('tick')
+ find('#result').textContent=tactile.sound?'按键音开启':'已静音'
+}
 find('#press').onclick=e=>{
  const sent=tactile.strike('test')
- find('#result').textContent=sent?'已请求两下振动，实际触感取决于设备。':tactile.sound?'当前是按压回弹和机械轻响。':'当前只显示按压回弹。'
+ find('#result').textContent=sent?'已请求振动':tactile.sound?'轻响':'静音'
  const b=e.currentTarget;b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')
 }
-find('#steps').oninput=e=>{
- tactile.strike('tick')
- const n=Math.round(e.target.value*100/32)
- find('#num').textContent=n;e.target.style.setProperty('--prog',n+'%')
+function scaleLabel(){
+ const bar=find('#steps'),n=Math.round(bar.value*100/32)
+ bar.style.setProperty('--prog',n+'%')
+ find('#num').textContent=n
+ find('#position').textContent=bar.value+' / 32'
 }
-find('#steps').style.setProperty('--prog','72%')
+find('#steps').oninput=()=>{tactile.strike('tick');scaleLabel()}
+scaleLabel()
 let marked=false
-find('#quote').onclick=()=>{
+find('#quote').onclick=e=>{
  tactile.strike();marked=!marked
- find('#moment').textContent=marked?'0:11　/　已标记 · 再点取消':'0:11　/　点气泡试留一句'
+ e.currentTarget.setAttribute('aria-pressed',String(marked))
+ e.currentTarget.title=marked?'取消标记':'标记这一秒'
+ find('#moment').textContent=marked?'00:11 · 已标记':'00:11'
 }
 const inks=['#FCF5F1','#DCD1EE','#7B69A4','#F5A33F','#23202A','#171524']
 for(const c of inks){
- const b=document.createElement('button');b.innerHTML='<i style="background:'+c+'"></i>'+c
- b.onclick=async()=>{try{await navigator.clipboard.writeText(c);find('#hex').textContent='已复制　'+c}catch{find('#hex').textContent='色值　'+c}}
+ const b=document.createElement('button')
+ b.innerHTML='<i style="background:'+c+'"></i>'+c
+ b.title='复制 '+c
+ b.setAttribute('aria-label',b.title)
+ b.onclick=async()=>{try{await navigator.clipboard.writeText(c);find('#hex').textContent='已复制 '+c}catch{find('#hex').textContent=c}}
  find('#chips').append(b)
 }
 const dlg=find('#enlarge')

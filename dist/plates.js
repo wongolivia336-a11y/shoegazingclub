@@ -37,6 +37,7 @@ function makeLocalPlates({ask,space,stage,who,active,updateInfo}){
  }
  function choose(id){
   if(!active()||!id||id!==who())return
+  if(modal.open)closeBox()
   owner=id;picker.value='';picker.click()
  }
  async function load(file,id){
@@ -60,6 +61,7 @@ function makeLocalPlates({ask,space,stage,who,active,updateInfo}){
   }finally{if(pending.get(id)===token)pending.delete(id)}
  }
  function forget(id){
+  if(modal.open)closeBox()
   pending.delete(id);mine.delete(id)
   if(id===who())updateInfo()
   ask()

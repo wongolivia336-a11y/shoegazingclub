@@ -1,7 +1,7 @@
 /* Chrome stays outside the video viewport. Both sizes retain the native controls. */
 #video.cinema{
  --cinemaRoom:0px;
- --chrome:100px;
+ --chrome:118px;
  --cinemaWidth:min(384px,calc(100vw - 24px - var(--cinemaRoom)),calc((100dvh - var(--chrome))*1.77778));
  min-width:202px;width:var(--cinemaWidth);max-height:none;
  top:50%;left:calc((100vw - var(--cinemaRoom)) / 2);transform:translate(-50%,-50%);
@@ -104,3 +104,21 @@ body:is(.inSalon,.chatting) #video.cinema{
  #video.cinema .vtail{height:34px;padding-bottom:3px}
  #video.cinema.big{--cinemaWidth:min(96vw,calc((100dvh - 100px)*1.77778))}
 }
+
+#video.cinema .cinemaSize .ico{width:16px;height:16px}
+#video.cinema #videoChat{gap:6px;padding-inline:12px}
+#video.cinema #videoChat .ico{width:15px;height:15px}
+#video.cinema .bar span,.cinemaReadout span{overflow:hidden}
+#linkForm #linkResult{min-height:0;margin:6px 0 0;font-size:14px}
+#linkForm .small{margin:15px 0;font-size:13px;line-height:1.55}
+#linkForm .cinemaChoices{padding:3px;border-radius:13px;background:#777a991c;gap:3px}
+#linkForm .cinemaChoices label{display:flex;position:relative;align-items:center;justify-content:center;min-height:37px;border-radius:10px;margin:0;flex:1;font-size:14px}
+#linkForm .cinemaChoices label:has(:checked){background:#fbfcff;color:#26273a;box-shadow:0 1px 4px #27304b27}
+#linkForm .cinemaChoices input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+#linkForm .cinemaChoices label:focus-within{outline:2px solid #8589a8}
+#linkForm #link{margin-bottom:12px}
+#linkForm #linkResult:not([hidden]){margin:0 0 12px}
+#modal .showPick span{text-align:left;min-width:0}
+#modal .showPick span small{font-size:13px;line-height:1.42}
+#modal .showPick>.ico:last-child{width:16px;height:16px;opacity:.65}
+@media(max-width:350px){#video.cinema #videoChat .ico{display:none}#video.cinema #videoChat{padding-inline:8px}}

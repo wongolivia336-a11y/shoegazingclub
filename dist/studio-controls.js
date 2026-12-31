@@ -141,13 +141,14 @@ function openPearl(){
 }
 let lastVideo=null
 function videoSheet(){
- page('videoPaste','YouTube · 链接预览',
- '<h2>一支远方传来的视频</h2><form id="linkForm"><label for="link" class="desc">粘贴 YouTube 视频链接</label><input type="url" inputmode="url" id="link" placeholder="https://youtu.be/…" autocomplete="off" value="'+esc(lastVideo?.url||'')+'"><p id="linkResult" aria-live="polite"></p>'+
- '<p class="small">用官方小窗播放。本机音乐会暂停，收起小窗或切到后台会停止预览。</p><div class="actions">'+btn('close','取消')+'<button class="glass" type="submit">'+icon('video')+'打开预览</button></div></form>')
+ page('videoPaste','YouTube',
+ '<form id="linkForm"><input aria-label="粘贴 YouTube 视频链接" type="url" inputmode="url" id="link" placeholder="https://youtu.be/…" autocomplete="off" value="'+esc(lastVideo?.url||'')+'"><p id="linkResult" aria-live="polite"></p>'+
+ '<p class="small">打开后连接 YouTube 并暂停本地音乐，切到后台即停止。</p><div class="actions">'+btn('close','取消')+'<button class="glass" type="submit">'+icon('video')+'打开预览</button></div></form>')
  const url=$('#link'),label=$('#linkResult')
  function validate(force=false){
   const info=parseVideoLink(url.value)
-  label.textContent=info?'YouTube　/　'+info.id+(info.start?'　·　从 '+fmt(info.start)+' 起':''):url.value||force?'请粘贴单支视频的分享链接。':'支持 watch、短链接、Shorts 和时间标记。'
+  label.textContent=info?(info.start?'从 '+fmt(info.start)+' 开始':''):url.value||force?'请输入有效的 YouTube 视频链接。':''
+  label.hidden=!label.textContent
   label.classList.toggle('error',!info&&(!!url.value||force));return info
  }
  url.oninput=()=>validate()

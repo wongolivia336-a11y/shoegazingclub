@@ -19,16 +19,17 @@ function makeShore({track,ask,locate,visit,library,active}){
   if(updated===rendered)return
   rendered=updated
   stamp.textContent=fan.cn+'　/　'+clock(fan)
-  cityView.innerHTML='<h1>'+esc(fan.city)+'</h1><p>'+esc(note?(note.text||note.track?.title||'分享了一段现场').slice(0,42):'给这座城市的乐迷留一句话。')+'</p><div class="voice">'+(note?'<i></i>'+esc(note.name)+'　·　城市来信':'城市留言簿')+'</div>'
-  const linkName=link.exact?'看 '+describe(link.id,link.disc):'相近推荐 · '+library[link.id].artist
+  const letter=note&&(note.text||note.track?.title||(note.media?.type.startsWith('image/')?'分享了一张照片':'分享了一段影像'))
+  cityView.innerHTML='<h1>'+esc(fan.city)+'</h1>'+(note?
+   '<p>'+esc(letter.slice(0,42))+(letter.length>42?'…':'')+'</p><div class="voice"><i></i>'+esc(note.name)+'</div>':'')
+  const linkName=link.exact?'乐队档案':'相近 · '+library[link.id].artist
   const tag=carry?describe(carry.id,carry.disc):''
   const same=carry&&link.id===carry.id
-  player.innerHTML='<div class="signalLabel">城市电台　/　编辑选曲</div>'+
+  player.innerHTML='<div class="signalLabel">编辑选曲</div>'+
    '<div class="selection"><strong>'+esc(fan.song)+'</strong><span>'+esc(fan.band)+'</span></div>'+
-   '<div class="responses">'+btn('shoreChat',carry?(carry.disc<0?'聊乐队':'聊这张'):'城市留言','lit')+
-   btn('lounge',icon('phones')+'共听室','shareListen')+'</div>'+
-   '<div class="follow">'+(same?'':btn('cityArtist',esc(linkName),'seeArtist'))+
-    (carry?btn('unpack','回到 '+esc(tag),'unpack'):'')+'</div>'
+   '<div class="responses">'+btn('shoreChat',icon('write')+(carry?(carry.disc<0?'聊乐队':'聊唱片'):'城市留言'),'lit')+
+    (same?'':btn('cityArtist',esc(linkName)+' ↗','seeArtist'))+'</div>'+
+   (carry?'<div class="follow">'+btn('unpack','←　'+esc(tag),'unpack')+'</div>':'')
 
  }
  // Cities also change while the flight is paused for reduced motion.

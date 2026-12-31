@@ -1,0 +1,245 @@
+/* Type and navigation share the optical axis of the sky. */
+.stargazing #mast .skyLinks button{letter-spacing:.04em;color:#c4cbdb}
+.stargazing #mast .skyLinks button:is([aria-current=true],:hover,:focus-visible){color:white}
+#mast .skyLinks button[aria-current=true]::after{top:calc(100% - 1px);width:3px;height:3px;background:#f4f8ff;box-shadow:0 0 5px 1px #dce9ff,0 0 13px 3px #a1b8ff70}
+#mast .skyControl{gap:clamp(7px,.8vw,16px)}
+#mast .skyControl>button{min-width:38px;min-height:40px}
+#mast .skyControl [data-a=lounge]{margin-right:6px}
+#mast .skyControl [data-a=lounge] span{font-size:14px}
+#mast .skyControl button:not([data-a=lounge]){color:#c1c9dc}
+#mast .skyControl button:hover{color:#fff}
+#mast .skyControl button .ico{width:18px}
+#submark{font-size:clamp(11px,.88vw,16px);letter-spacing:.35em}
+.through .knot span{color:#e3eaf9;letter-spacing:.012em;transition:opacity .45s,color .32s,translate .6s var(--glide)}
+.through .knot::after{
+ content:"";position:absolute;top:50%;left:50%;width:34px;aspect-ratio:1;border-radius:50%;
+ border:1px solid #e7ecff91;translate:-50% -50%;scale:.38;opacity:0;
+ transition:scale .68s var(--glide),opacity .55s
+}
+.through .knot:is(:hover,:focus-visible)::after{scale:1;opacity:1}
+.through .knot:is(:hover,:focus-visible) span{color:white;translate:-50% 2px}
+@media(hover:hover) and (pointer:fine){
+ #signals:has(.knot:hover) .knot:not(:hover) span{opacity:.53}
+ .through .satellite .slug small{opacity:0;transition:opacity .38s}
+ .through .satellite:is(:hover,:focus-within) .slug small{opacity:1}
+}
+.through #journey{top:auto;bottom:-5px;flex-direction:column;gap:0;pointer-events:auto;color:#bccbe3}
+.through #journey button{position:relative;justify-content:center;min-height:27px;width:52px;padding:0}
+.through #journey svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.4;transition:translate .35s}
+.through #journey>i{position:absolute;top:50%;width:3px;height:3px;translate:0 -50%;background:#eff5ff;box-shadow:0 0 6px 1px #bbcfff;border-radius:50%;pointer-events:none}
+.through #journey button:first-child:hover svg{translate:0 -3px}
+.through #journey button:last-child:hover svg{translate:0 3px}
+.through #journey button::after{
+ content:attr(aria-label);position:absolute;left:95%;white-space:nowrap;
+ font:13px var(--sans);text-shadow:0 1px 6px #020408;pointer-events:none;opacity:0;transition:opacity .22s
+}
+.through #journey button:focus-visible::after{opacity:1}
+@media(hover:hover){.through #journey button:hover::after{opacity:1}}
+
+/* Player rail */
+#receiver .postscript{gap:5px}
+#receiver .postscript button{position:relative;width:42px;min-height:42px;padding:0;color:#d7deec;border-radius:50%}
+#receiver .postscript button>span{display:none}
+#receiver .postscript button:is(:focus-visible,:hover){background:#d0dfff12;color:white}
+#receiver .postscript button::after{
+ content:attr(aria-label);position:absolute;bottom:calc(100% + 4px);left:50%;translate:-50% 4px;
+ color:#f1f6ff;background:#10172bd9;border:1px solid #d1ddff30;border-radius:8px;
+ line-height:1.5;font-size:12px;padding:5px 9px;white-space:nowrap;pointer-events:none;
+ transition:translate .26s var(--glide),opacity .22s;opacity:0
+}
+#receiver .postscript button:last-child::after{left:auto;right:0;translate:0 4px}
+@media(hover:hover){
+ #receiver .postscript button:hover::after{opacity:1;translate:-50% 0}
+ #receiver .postscript button:last-child:hover::after{translate:0}
+}
+#receiver .postscript button:focus-visible::after{opacity:1;translate:-50% 0}
+#receiver .postscript button:last-child:focus-visible::after{translate:0}
+#receiver .play{border-color:#d5e1ff87}
+#receiver .postscript [data-a=note] i{display:flex}
+#receiver .postscript [data-a=note]::before{position:absolute;content:"";left:-6px;width:1px;height:15px;background:#dce5ff30}
+#receiver .postscript [data-a=note]{margin-left:7px}
+#receiver .postscript #ytDock svg{width:21px;height:21px}
+#course{position:relative}
+#course .backOrbit{width:40px;display:flex;align-items:center;justify-content:flex-start}
+#course #bearings{position:absolute;left:50%;translate:-50% 0;gap:14px;white-space:nowrap}
+#course #bearings span{color:#adb9d2;font-size:12px}
+#course #bearings b{font-size:14px;letter-spacing:.12em}
+#course .directory,.airTop .directory,#skyTools button{color:#c6d0e4}
+.through #clusters .context{gap:12px}
+#clusters .caption .context button.credits{cursor:pointer;color:#e1e8fb;min-height:28px;text-decoration:underline;text-decoration-color:#e6efff4f;text-underline-offset:5px}
+#clusters .caption p{max-width:35em;text-wrap:balance;color:#dae0ee;line-height:1.73}
+#clusters .invitation .pull,#earthSide .lit{
+ min-width:82px;justify-content:center;font-weight:500;
+ background:linear-gradient(#fcfdff 0%,#f1f4fc 48%,#dbe3f5 55%,#d1dbef 90%,#e8edfc);
+ box-shadow:inset 0 1px #fff,inset 0 -1px #aebad6,0 2px 7px #0005
+}
+#earthSide .responses{flex-wrap:wrap;row-gap:7px}
+#earthSide .seeArtist{white-space:normal;text-align:left}
+#earthSide .responses button{max-width:100%}
+#earthSide .responses .ico{width:15px;height:15px}
+#earthSide .rotor{gap:10px}
+#earthSide .rotor button{display:grid;place-items:center;width:42px;min-height:40px;border-radius:50%;color:#ccd5ed}
+#earthSide .rotor button:is(:hover,:focus-visible){background:#e4edff17;color:white}
+#earthSide .voice{overflow-wrap:anywhere}
+#listeningCity h1:only-child{margin-bottom:0}
+#earthSide .follow button{overflow-wrap:anywhere}
+#earthSide .follow{margin-top:14px}
+#skyTools #skySeries{letter-spacing:.1em}
+#skyTools #mapToggle::before{content:none}
+#skyTools #mapToggle{min-width:44px}
+#skyTools #mapToggle::after{content:"";display:block;width:11px;height:11px;background:conic-gradient(currentColor 0 0);mask:linear-gradient(90deg,#000 44%,transparent 44% 56%,#000 56%),linear-gradient(#000 44%,transparent 44% 56%,#000 56%);mask-composite:intersect}
+.wholeSky #skyTools #mapToggle::before{content:none}
+.wholeSky #skyTools #mapToggle::after{mask:none;border:1px solid currentColor;background:none}
+.stargazing.wholeSky #galaxy .skyFoot{visibility:hidden}
+
+/* A single pearl shell for sources, writing, search, and the player sheet. */
+#modal{
+ --sans:Starlight,Arial,'PingFang SC','Microsoft Yahei',sans-serif;
+ --ui:#1d2230;--muted:#545d71;width:min(450px,93vw);
+ max-height:92dvh;overflow:hidden;border-radius:21px;
+ background:linear-gradient(136deg,#fafbfff7,#e8ecf4f7 78%,#e2e7f0fa);
+ border:1px solid #f6f9ffbf;box-shadow:0 2px 4px #0b0d181f,0 35px 112px #0009,inset 0 1px 0 #fff;
+ backdrop-filter:blur(28px) saturate(135%);font-family:var(--sans)
+}
+#modal::backdrop{background:#0206155c;backdrop-filter:blur(8px) saturate(82%)}
+#modal[open]{animation:develop .23s cubic-bezier(.21,.8,.28,1)}
+@keyframes develop{from{opacity:0;transform:translateY(7px) scale(.989)}}
+#modal .bar{
+ display:grid;grid-template-columns:minmax(0,1fr) 38px;height:58px;gap:12px;
+ border:0;box-shadow:none;background:none;padding:9px 11px 0 24px;
+ font:500 17px/1.25 var(--sans);color:var(--ui)
+}
+#modal .bar>span{overflow:hidden;text-overflow:ellipsis;text-align:left}
+#modal .bar .jewel{display:none}
+#modal .x{
+ position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;
+ font-size:0;color:#4e576c;transition:background .2s,color .2s
+}
+#modal .x::before,#modal .x::after{
+ content:"";position:absolute;width:16px;height:1.6px;rotate:45deg;border-radius:3px;background:currentColor
+}
+#modal .x::after{rotate:-45deg}
+#modal .x:is(:focus-visible,:hover){color:#0d1426;background:#7682941c}
+#modal .sheet{padding:10px 24px 24px;max-height:calc(92dvh - 60px);scrollbar-width:thin;scrollbar-color:#a4afc298 transparent;overscroll-behavior:contain}
+#modal .sheet h2{color:#131a2c;font:400 25px/1.18 var(--sans);letter-spacing:-.028em}
+#modal .row{min-height:64px;border-color:#60739126;padding:11px 5px;line-height:1.34;transition:background .2s}
+#modal .row:last-child{border:0}
+#modal .row:is(.active,:hover){background:#92a8d822;border-radius:9px}
+#modal .row time{color:#53607a}
+#modal .row .ico{color:#344963}
+#modal :is(.small,.desc,.meta,.textbtn,small,.empty){color:var(--muted)}
+#modal .textbtn{color:#314868;text-decoration-color:#556a8f61}
+#modal .sheet input:is([type=search],[type=url],[type=text],#nick),#modal .sheet textarea{
+ background:#ffffffa8;border:1px solid #65749635;border-radius:12px;box-shadow:0 1px 1px #fff8,inset 0 1px 3px #4556720a
+}
+#modal .sheet :is(input,textarea):focus-visible{outline:2px solid #7c91ba;outline-offset:1px}
+#modal .choices{margin-top:0}
+#modal .sheet .record{margin:2px 0 18px}
+#modal :is(.actions,.nick) button{
+ min-height:36px;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ text-shadow:none;box-shadow:none;border-radius:22px;white-space:nowrap;
+ background:none;color:#394866;transition:background .22s
+}
+#modal :is(.actions,.nick) button:hover{background:#8394ad21}
+#modal :is(.actions,.nick) button.glass{
+ color:#fff;min-width:84px;background:linear-gradient(#435371,#2a3650);
+ box-shadow:inset 0 1px #546684,0 1px 2px #1a2c4920
+}
+#modal :is(.actions,.nick) button.glass:hover{filter:brightness(1.12)}
+#modal .liveTop,#modal .plateTools,#modal .albumShelf p{display:flex;align-items:center;gap:14px}
+#modal .liveTop{margin-bottom:7px;justify-content:space-between}
+#modal .liveTop button{flex-shrink:0;font-size:13px}
+#modal .plateTools{margin:12px 0}
+#modal .plateTools button{font-size:14px;min-height:30px;color:#30476e}
+#modal .plateTools small{margin-left:auto;font-size:12px}
+#modal .catalogue img{border-radius:10px}
+#modal .albumShelf{margin-top:14px;padding:5px 0;border-block:1px solid #52658b26}
+#modal .albumShelf time{font:13px var(--mono);color:#616d83}
+#modal .albumShelf a{font-size:15px;text-decoration:none}
+#modal .albumShelf a:hover{text-decoration:underline}
+#modal .catalogue .small{font-size:12px}
+#modal .quote{background:transparent;border-color:#b0bed5;padding-block:4px}
+#modal .noteList:empty+.quote{margin:36px auto;text-align:center;letter-spacing:.05em;font-size:20px;border:0}
+#modal:has(.noteList:empty) .actions{justify-content:center}
+#modal .sheet a{color:#43567a}
+#modal .sheet .tab{border-color:#b6bcc9}
+#modal .sheet .tab.active{color:white;background:#3c4c6b}
+@media(max-width:920px){
+ #receiver .postscript{gap:3px}
+ #mast .skyControl{gap:2px}
+ #mast .skyControl [data-a=lounge]{margin:0}
+}
+@media(max-width:760px){
+ #mast .skyControl>button{min-width:32px}
+ #mast .skyLinks button{min-height:42px}
+ #mast .skyLinks button[aria-current=true]::after{top:90%}
+ .stargazing #mast .skyLinks button{letter-spacing:0}
+ #receiver .postscript button{width:36px;min-height:40px}
+ #receiver .postscript button svg{width:18px;height:18px}
+ #receiver .postscript button::after{display:none}
+ #submark{font-size:clamp(9px,2.48vw,12px);letter-spacing:.26em}
+ .through #journey{bottom:-2.65dvh}
+ .through #journey button{min-height:23px}
+ .through #journey svg{width:16px;height:16px}
+ #clusters .caption p{line-height:1.53}
+ #clusters .invitation .pull,#earthSide .lit{min-width:60px}
+ #course #bearings{gap:8px}
+ #course #bearings b{font-size:13px}
+ #course #bearings span{font-size:11px}
+ #earthSide .follow{margin-top:6px}
+ #earthSide .rotor{gap:14px}
+ #earthSide .voice{max-width:95%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ #earthSide .follow button{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:90%}
+ #earthSide .responses .ico{display:none}
+ #modal .sheet{padding:10px 18px 19px}
+ #modal .bar{padding-left:18px}
+ #modal .row{gap:10px}
+}
+@media(max-width:440px){
+ #receiver .postscript{gap:0}
+ #receiver .postscript button{width:clamp(30px,9.2vw,39px)}
+ #receiver .postscript [data-a=note]{margin-left:0}
+ #receiver .postscript [data-a=note]::before{content:none}
+ #receiver .transport{gap:8px}
+ #receiver .transport>div{width:clamp(86px,30vw,135px)}
+ #receiver .frequency{gap:5px}
+ #receiver .frequency time{font-size:11px}
+ #receiver #freqSeek{width:calc(100% - 30px)}
+ #receiver #tune{font-size:13px}
+ #mast .skyLinks{gap:clamp(9px,3.4vw,16px)}
+ #earthSide .airTop .directory{font-size:12px;gap:4px}
+ #earthSide .airTop .ico{width:15px}
+ #earthSide .west h1{font-size:clamp(16px,5.2vw,22px);max-width:45vw;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
+ #earthSide .selection{max-width:96%;margin-inline:auto}
+ #earthSide .selection :is(strong,span){line-height:1.32;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ #earthSide .selection strong{font-size:18px;flex-shrink:1}
+ #earthSide .selection span{flex-shrink:2;min-width:24%}
+}
+@media(max-width:359px){
+ #mast .skyLinks{gap:2.5vw}
+ #mast .skyLinks button{font-size:12px}
+ #course #bearings span{display:none}
+ #receiver .transport .play{width:33px;height:33px}
+ #receiver .postscript button{width:29px}
+ #receiver .transport>div{width:26vw}
+ #receiver .transport .frequency time{display:none}
+ #receiver #freqSeek{width:100%}
+ #modal .bar{padding-left:14px}
+ #modal .sheet{padding-inline:14px}
+}
+@media(max-height:675px){
+ #earthSide .rotor{bottom:-12px}
+ #earthSide .rotor button{min-height:30px}
+ #clusters .caption p{line-height:1.45}
+ #earthSide .follow{margin-top:0}
+}
+@media(max-height:550px){
+ .through #journey{flex-direction:row;gap:6px;bottom:-16px}
+ #earthSide .follow{margin-top:1px}
+ #modal .bar{height:48px;padding-top:2px}
+ #modal .sheet{max-height:calc(92dvh - 50px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #modal[open]{animation:none}
+ .through .knot::after,.through .knot span,.through #journey svg,#receiver .postscript button::after,.through .satellite .slug small{transition:none}
+}

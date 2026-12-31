@@ -68,9 +68,9 @@
   story.innerHTML='<button class="era" data-a="starMap">'+starrange(i)+'　/　'+esc(r.city)+'</button>'+
   '<div class="yearBig">'+r.year+'</div><h1 class="'+(r.artist.length>17?'len':'')+'">'+esc(r.artist)+'</h1>'+
   '<div class="recordTitle">'+esc(r.record)+'</div><p>'+esc(r.text)+'</p>'+
-  '<div class="storyActs">'+btnSky('dossier','乐队档案',i,'glass')+(n<0?btnSky('skyTalk',icon('phones')+'和乐迷聊聊',i,'ghostSky'):btnSky('livePick',icon('video')+(i===3?'Dean & Britta 现场':'看现场'),n,'ghostSky'))+'</div>'
+  '<div class="storyActs">'+btnSky('dossier','乐队档案',i,'glass')+(n<0?btnSky('skyTalk',icon('phones')+'聊聊',i,'ghostSky'):btnSky('livePick',icon('video')+(i===3?'Dean & Britta 现场':'看现场'),n,'ghostSky'))+'</div>'
   meter.textContent=number(i+1)+'  /  '+number(N)
-  $('#indexName').textContent='资料 · '+r.credit;$('#indexName').title='查看来源与唱片档案'
+  $('#indexName').textContent=r.credit;$('#indexName').title='查看来源与唱片档案'
   dots.forEach((el,k)=>el.setAttribute('aria-current',String(i===k)))
   slots.forEach((el,k)=>{el.tabIndex=k===i?0:-1;el.classList.toggle('thisOne',i===k)})
   atlas.querySelectorAll('button').forEach((el,k)=>el.setAttribute('aria-current',String(i===k)))
@@ -148,7 +148,7 @@
  function map(on){
   document.querySelectorAll('.skyLinks button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.a===(homeOn()?'home':'allStars'))))
   flag('wholeSky',on)
-  zoomBtn.textContent=on?'放大唱片':'全部星图'
+  zoomBtn.textContent=on?'单张':'总览'
   $('#pressing').inert=on;story.inert=on;atlas.inert=!on
   dirty=true;ask()
  }
@@ -291,10 +291,10 @@
  function shows(){
   const n=inCluster()?voyage.showIndex():at<0?-1:findShow(at)
   const choices=live.map((s,i)=>({s,i})).sort((a,b)=>(b.i===n)-(a.i===n))
-  page('shows','Live · '+live.length+' 场演出','<h2>在场的声音</h2><p class="small">选择一场，在 YouTube 官方播放器里看。开始预览会暂停本机音乐。部分现场可能限制嵌入或地区。</p>'+choices.map(({s,i})=>{
+  page('shows','Live　/　'+live.length,'<div class="liveTop"><small>YouTube 播放时暂停本地音乐</small>'+btnSky('video','粘贴链接','','textbtn')+'</div>'+choices.map(({s,i})=>{
    const related=rec.findIndex((v,k)=>findShow(k)===i)
    return btnSky('livePick',(related!==-1?tile(related):icon('video'))+'<span><b>'+esc(s.artist)+'</b><small>'+esc(s.host)+'　/　'+esc(s.title)+'</small></span>'+icon('play'),i,'row showPick')
-  }).join('')+'<div class="actions">'+btnSky('video','自己的链接','','glass')+'</div>')
+  }).join(''))
  }
  function showLive(j){
   const show=live[+j],data=parseVideoLink(show.url)
@@ -316,7 +316,7 @@
   page('dossier',related,'<div class="bio"><div class="record">'+tile(i)+'<div><small>'+r.year+'　/　'+esc(r.city)+'</small><h2>'+esc(r.artist)+'</h2><em>'+esc(r.record)+'</em></div></div><p>'+esc(r.text)+'　'+link(r.source,r.credit)+'</p>'+extra+
    '<div class="actions">'+liveBtn+'</div>'+(n!==-1?'<small class="gigCredit">'+esc(live[n].title)+'　'+link(live[n].source,live[n].host)+'</small>':'')+
    (p?'<div class="quote"><small>'+link(p.source,'听一首 · '+p.song)+'</small>'+esc(p.prompt)+'</div>':'')+
-   '<div class="actions">'+btnSky('add',icon('folder')+'导入歌曲','','silver')+btnSky('skyTalk','带去聊天',i,'glass')+'</div><p class="small">写进聊天草稿，由你发送。本机播放的歌曲由你选择。</p><div class="bioNext">沿这条线去听</div>'+nextLink(k)+(i===3?nextLink(7):'')+'<p class="small">封套是为这一站创作的意象图。资料来源可点开阅读。</p></div>')
+   '<div class="actions">'+btnSky('add',icon('folder')+'导入歌曲','','silver')+btnSky('skyTalk','聊这张',i,'glass')+'</div><div class="bioNext">相关唱片</div>'+nextLink(k)+(i===3?nextLink(7):'')+'<p class="small">封套是为这一站创作的意象图。资料来源可点开阅读。</p></div>')
  }
  function shareQuestion(i){
   closeBox()
@@ -325,9 +325,9 @@
   window.LDClub?.open({draft:line,band:Object.keys(window.LD_BANDS).find(k=>window.LD_BANDS[k].artist===r.artist)})
  }
  function introSky(){
-  page('gloss','Long Distance · 星图导读','<h2>从低头的人，到一条银河</h2><p class="small">五段往事，十六张唱片与单曲。点年份去听它们的故事。</p>'+chapters.map(([index,year,txt,url,credit])=>'<div class="eraLine">'+btnSky('starGo',year,index)+'<p>'+txt+'</p>'+link(url,credit)+'</div>').join('')+'<div class="actions">'+btnSky('allStars','全部星图','','silver')+btnSky('starGo','从 1984 开始',0,'glass')+'</div>')
+  page('gloss','盯鞋简史','<h2>从低头的人，到一条银河</h2>'+chapters.map(([index,year,txt,url,credit])=>'<div class="eraLine">'+btnSky('starGo',year,index)+'<p>'+txt+'</p>'+link(url,credit)+'</div>').join('')+'<div class="actions">'+btnSky('allStars','全部星图','','silver')+btnSky('starGo','从 1984 开始',0,'glass')+'</div>')
  }
- const keepCity=actions.city,keepProfile=actions.profile,keepArchive=actions.archive,keepInfo=actions.info
+ const keepCity=actions.city,keepProfile=actions.profile,keepInfo=actions.info
  Object.assign(actions,{
   curtain:toggleSky,galaxy:()=>enter(3,false,true),land:()=>travelEarth(),openInstrument:()=>{leave();earth.reframe()},chronicle:()=>hop(0),
   starFull:fullscreen,starMap:()=>map(!mapOn()),gloss:introSky,allStars:()=>enter(at<0?3:at,true),
@@ -336,7 +336,6 @@
   sleeveLink:j=>+j===at?dossier(+j):hop(+j),shows,livePick:showLive,
   home:toHome,
   city:j=>{if(skyOn()&&!contains('ashore'))travelEarth();keepCity(j)},
-  archive:()=>{keepArchive();const h=box.querySelector('.sheet h2');h.insertAdjacentHTML('beforebegin','<div class="archiveLinks">'+btnSky('bandList','乐队索引')+btnSky('gloss','盯鞋简史')+btnSky('allStars','星图档案')+btnSky('shows','Live 现场')+'</div>')},
   profile:()=>{keepProfile();$('.studioLink').insertAdjacentHTML('beforebegin',btnSky('allStars',icon('horizon')+'银河 · 盯鞋音乐史','','row'))},
   info:()=>{
    keepInfo();const k=rec.findIndex(r=>r.artist===here().band)
@@ -378,7 +377,17 @@
  flag('frost',false)
  if(pairParams.has('sample')&&parent!==window)window.addEventListener('message',e=>{
   if(e.origin!==location.origin||e.source!==parent)return
-  if(e.data==='sky')enter(3,false,true);else if(e.data==='clusters')visit(0);else if(e.data==='galaxy')enter(3);else if(['globe','horizon','pearl','lounge','night'].includes(e.data))leave()
+  if(['sky','clusters','galaxy','earth'].includes(e.data)){
+   if(chatOpen)showChat(false)
+   if(!$('#quiet').hidden)quiet()
+   if(!tv.hidden)hideVideo()
+   pearlPanel.hidden=true
+   closeBox()
+   if(e.data==='earth')travelEarth(true)
+   else if(e.data==='sky')toHome()
+   else if(e.data==='clusters')visit(0)
+   else enter(3)
+  }else if(['globe','horizon','pearl','lounge','night'].includes(e.data))leave()
  })
 })()
 

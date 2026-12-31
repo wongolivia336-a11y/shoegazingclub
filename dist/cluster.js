@@ -17,8 +17,8 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
  const size=paths.length
  let pinned=false,group=-1,artist='',disc=-1,hotUntil=0
  const nowPlaying=()=>shows.findIndex(x=>x.bandId===artist)
- const liveAction=()=>nowPlaying()<0?'':btn('livePick',icon('video')+'看现场','seeGig',nowPlaying())
- const access=()=>btn('credits','资料与影像','credits',artist)
+ const liveAction=()=>nowPlaying()<0?'':btn('livePick',icon('video')+'Live','seeGig',nowPlaying())
+ const access=()=>btn('credits','档案','credits',artist)
  const listening=()=>library[artist].records[disc]
  const photo=id=>'<img alt="'+esc(library[id].photo.caption)+'" src="portraits/'+id+'.webp" draggable="false" decoding="async">'
  // Each disk is a real button, usable independently from the image or the other disks.
@@ -55,7 +55,7 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
   star.className='knot'
   star.dataset.a='groupGo';star.dataset.j=i
   star.setAttribute('aria-label','靠近'+path.title+' · '+library[path.ids[0]].artist)
-  star.innerHTML='<i></i><span><small>'+digits(i+1)+'</small> '+esc(library[path.ids[0]].artist)+'</span>'
+  star.innerHTML='<i></i><span>'+esc(library[path.ids[0]].artist)+'</span>'
   radios.append(star)
   const plane=document.createElement('div')
   plane.className='plane';plane.dataset.group=i
@@ -99,17 +99,17 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
   if(!r&&pinned){
    return '<button class="returnBand" data-a="clearDisc">←　'+esc(b.artist)+'</button>'+
     '<div class="trackIndex">'+b.records.map((item,i)=>btn('openDisc','<i>'+digits(i+1)+'</i><b>'+esc(item.title)+'</b><time>'+item.year+'</time>','pressingRow',artist+'.'+i)).join('')+'</div>'+
-    '<div class="invitation">'+liveAction()+shore.bandRoute(artist,disc)+btn('talkBand','聊乐队','discuss')+'</div>'
+    '<div class="invitation">'+liveAction()+shore.bandRoute(artist,disc)+btn('talkBand','聊聊','discuss')+'</div>'
   }
   if(!r){
    return '<h1 class="'+(b.artist.length>18?'longName':'')+'">'+esc(b.artist)+'</h1>'+
-    '<div class="context"><span>'+esc(b.city)+'</span><i></i>'+access()+'<i></i>'+plates.bandButton(artist)+'</div>'+
-    '<p>'+esc(b.bio)+'</p><div class="invitation">'+btn('spread','展开 3 张 CD','pull')+liveAction()+shore.bandRoute(artist,disc)+btn('talkBand','聊乐队','discuss')+'</div>'
+    '<div class="context"><span>'+esc(b.city)+'</span><i></i>'+access()+'</div>'+
+    '<p>'+esc(b.bio)+'</p><div class="invitation">'+btn('spread','唱片','pull')+liveAction()+shore.bandRoute(artist,disc)+btn('talkBand','聊聊','discuss')+'</div>'
   }
   const service=new URL(r.url).hostname.endsWith('.bandcamp.com')?'Bandcamp':'Apple Music'
   return '<button class="returnBand" data-a="clearDisc">←　'+esc(b.artist)+'</button>'+
    '<h2 class="'+(r.title.length>38?'fullName':'')+'">'+esc(r.title)+'</h2>'+
-   '<div class="context">CD '+digits(disc+1)+'　/　'+r.year+'<i></i>'+access()+'<i></i>'+plates.bandButton(artist)+'</div>'+
+   '<div class="context">CD '+digits(disc+1)+'　/　'+r.year+'<i></i>'+access()+'</div>'+
    '<div class="invitation"><a class="pull" target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">'+service+' 听 ↗</a>'+liveAction()+shore.bandRoute(artist,disc)+btn('talkBand','聊这张','discuss')+'</div>'
  }
  function updateInfo(){
@@ -176,7 +176,7 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
   const p=paths[group]
   region.dataset.group=group
   pick(group)
-  label.innerHTML='<span>'+digits(group+1)+' / 06</span><b>'+p.title+'</b><em>'+p.en+'</em>'
+  label.innerHTML='<span>'+digits(group+1)+'</span><b>'+p.title+'</b>'
   ;[...nav.children].forEach((el,i)=>el.setAttribute('aria-current',String(i===group+1)))
   $('#trail [data-a=outward]').setAttribute('aria-label',group===0?'退回银河':'上一星团')
   const b=$('#trail [data-a=inward]')
@@ -412,17 +412,18 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
  function credits(id){
   const b=library[id],c=b.photo
   const concerts=shows.filter(x=>x.bandId===id)
-  page('credits','Long Distance · '+esc(b.artist),'<div class="catalogue">'+
+  page('credits','乐队档案','<div class="catalogue">'+
    '<img src="portraits/'+id+'.webp" alt="'+esc(c.caption)+'"><h2>'+esc(b.artist)+'</h2><p>'+esc(b.bio)+'　'+link(b.source,'资料出处 ↗')+'</p>'+
    '<p class="small">'+esc(c.caption)+' · '+link(c.source,c.license?'Wikimedia Commons':new URL(c.source).hostname.replace(/^www\./,''))+
    (c.license?'<br>'+esc(c.author)+'　'+link(c.licenseURL,c.license)+' · 缩放、转码与网页调色沿用原许可。':' · 档案索引缩略图，权利归原作者。')+'</p>'+
-   '<h3>唱片</h3>'+b.records.map(r=>'<p>'+r.year+'　'+link(r.url,r.title+' ↗')+'</p>').join('')+
-   '<p class="small">年份按首次发行，部分链接为再版。银色 CD 是本站的选曲按钮。</p>'+
+   '<div class="plateTools">'+plates.bandButton(id)+'<small>仅本机预览</small></div>'+
+   '<div class="albumShelf">'+b.records.map(r=>'<p><time>'+r.year+'</time>'+link(r.url,r.title+' ↗')+'</p>').join('')+'</div>'+
+   '<p class="small">年份按首版，部分链接指向再版。</p>'+
    concerts.map(s=>'<p>'+link(s.source,s.host+' / '+s.title+' ↗')+'</p>').join('')+
-   '<div class="actions">'+btn('bandList','乐队索引')+btn('close','回到星团','glass')+'</div></div>')
+   '</div>')
  }
  function directory(){
-  page('bandList','乐队索引 · 30 组 / 90 张','<input type="search" id="search" placeholder="搜索乐队、唱片、城市" aria-label="搜索乐队、唱片、城市"><div id="bandResults"></div>')
+  page('bandList','乐队索引','<input type="search" id="search" placeholder="搜索乐队、唱片、城市" aria-label="搜索乐队、唱片、城市"><div id="bandResults"></div>')
   const search=$('#search')
   const aliases={
    galaxie:'剑桥 马萨诸塞 银河500',cocteau:'格兰杰茅斯 孪生极光',mary:'东基尔布赖德 耶稣和玛丽链',ar:'伦敦',spacemen:'拉格比',
@@ -441,7 +442,7 @@ function makeClusterVoyage({reduced,visit,nocturne,link}){
     const match=normalize(b.artist+b.city+paths[g].title+aliases[id]).includes(q)
     if(!match&&j<0)return ''
     return btn(match?'indexPick':'openDisc',photo(id).replace('<img ','<img aria-hidden="true" ')+'<span><b>'+name+'</b><small>'+(match?digits(g+1)+' · '+paths[g].title+'　'+esc(b.city):esc(b.records[j].title))+'</small></span>','row bandResult',match?id:id+'.'+j)
-   }).join('')||'<p class="small">暂未收录，试试其他名字。</p>'
+   }).join('')||'<p class="small">未找到乐队或唱片。</p>'
   }
   refresh();search.oninput=refresh
   if(!smallDisplay())search.focus()

@@ -8,27 +8,33 @@
  const option=(v,s)=>'<option value="'+esc(v)+'">'+esc(s)+'</option>'
  const cities=fans.map(f=>option(f.id,f.cn)).join('')
  pane.innerHTML=
-  '<header class="envelope"><div class="cancelMark">'+icon('globe')+'</div><div class="airmail"><small>LONG DISTANCE　/　GUESTBOOK</small><h2>天涯共此时</h2></div>'+
+  '<div class="envelope"><div class="cancelMark">'+icon('globe')+'</div><div class="airmail"><h2>天涯共此时</h2><span id="signalState" role="status">连接中…</span></div>'+
+  '<button type="button" data-do="rules" title="留言须知" aria-label="留言须知"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.4"/></svg></button>'+
   '<button type="button" data-do="invite" title="复制房间链接" aria-label="复制房间链接"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 15l6-6M7 11l-2 2a4 4 0 005.7 5.7l3-3M10 8l3-3a4 4 0 015.7 5.7L17 13"/></svg></button>'+
-  '<button type="button" data-do="close" aria-label="收起共听室">×</button></header>'+
-  '<div class="ldStatus"><span id="signalState" role="status">连接中…</span><button data-do="rules">留言须知</button></div>'+
+  '<button type="button" data-do="close" title="收起共听室" aria-label="收起共听室"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>'+
   '<div id="onStage" hidden></div>'+
-  '<div class="tabs"><button data-do="feed" aria-pressed="true">大家在聊</button><button data-do="images">影像簿</button><button data-do="mine">我的</button><select aria-label="查看城市或乐队留言" id="routeFilter"><option value="">全部</option><optgroup label="城市">'+fans.map(f=>option('c'+f.id,f.cn)).join('')+'</optgroup><optgroup label="乐队">'+Object.keys(bands).map(k=>option('b'+k,bands[k].artist)).join('')+'</optgroup></select></div>'+
+  '<div class="tabs"><button data-do="feed" aria-pressed="true">留言簿</button><button data-do="images">影像簿</button><button data-do="mine">我的</button><select aria-label="查看城市或乐队留言" id="routeFilter"><option value="">全部</option><optgroup label="城市">'+fans.map(f=>option('c'+f.id,f.cn)).join('')+'</optgroup><optgroup label="乐队">'+Object.keys(bands).map(k=>option('b'+k,bands[k].artist)).join('')+'</optgroup></select></div>'+
   '<div id="penpal" hidden></div><div id="letters" role="log" aria-label="乐迷来信" aria-live="polite" tabindex="0"></div>'+
   '<button id="newLetters" data-do="latest" hidden>有新留言 ↓</button>'+
   '<form id="mail" autocomplete="off">'+
-  '<div class="fromLine"><label>网名<input id="penName" maxlength="20" placeholder="取个网名" aria-label="网名" required></label><label>寄往<select id="address" aria-label="留言城市"><option value="">不标城市</option>'+cities+'</select></label></div>'+
+  '<div class="fromLine"><input id="penName" maxlength="20" placeholder="你的网名" aria-label="网名" required><label>寄往<select id="address" aria-label="留言城市"><option value="">不标城市</option>'+cities+'</select></label></div>'+
   '<div id="enclosures" hidden></div>'+
-  '<textarea id="letter" rows="2" maxlength="640" placeholder="这一秒，你听见了什么…" aria-label="写公开留言"></textarea>'+
-  '<div class="postTools"><button type="button" data-do="attach" title="图片或短片">'+icon('folder')+'照片 / 视频</button>'+
-  '<button type="button" data-do="song">'+icon('phones')+'约人共听</button><button type="submit" id="mailSend">发表</button></div>'+
+  '<textarea id="letter" rows="2" maxlength="640" placeholder="这一秒，你听见了什么？" aria-label="写公开留言"></textarea>'+
+  '<div class="postTools"><button type="button" data-do="attach" title="照片或短片" aria-label="添加照片或短片"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.5"/><path d="m4 18 5-5 3 3 5-6 4 5"/></svg>影像</button>'+
+  '<button type="button" data-do="song">'+icon('phones')+'约人共听</button><button type="submit" id="mailSend">公开发表</button></div>'+
   '<input hidden type="file" id="clubFile" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm">'+
-  '<div id="mailHint" role="status">公开留言 · 仅分享你有权发布的内容</div></form>'
+  '<div id="mediaNotice" hidden>附件公开 30 天。请确认有权分享，避免透露隐私。</div>'+
+  '<div id="mailHint" role="status"></div></form>'
  document.body.append(pane)
  const el=s=>pane.querySelector(s)
  const list=el('#letters'),text=el('#letter'),nick=el('#penName'),to=el('#address'),route=el('#routeFilter')
  const send=el('#mailSend'),file=el('#clubFile'),stage=el('#onStage'),hint=el('#mailHint'),status=el('#signalState')
- const show=(label,bad=false)=>{hint.textContent=label;hint.classList.toggle('problem',bad)}
+ let hintTimer
+ const show=(label,bad=false)=>{
+  clearTimeout(hintTimer)
+  hint.textContent=label;hint.classList.toggle('problem',bad)
+  if(label&&!bad&&!busy)hintTimer=setTimeout(()=>{hint.textContent=''},4800)
+ }
  const action=(key,caption,v='',cl='')=>'<button type="button" data-do="'+key+'" data-id="'+esc(v)+'" class="'+cl+'">'+caption+'</button>'
  const office='/api/club?op='
  let rev='',actor='',posts=[],broadcast=null,offset=0,seenAt=0,host='',following='',online=false
@@ -75,7 +81,8 @@
     const data=await request('feed'+(!force&&rev?'&v='+encodeURIComponent(rev):''))
     offset=data.now-(t+Date.now())/2
     actor=data.actor;online=true;failures=0
-    status.textContent='已连接'+(data.recent?'　·　近一分钟 '+data.recent+' 人到访':'　·　公共留言簿')
+    const arrival=data.recent?'近一分钟 '+data.recent+' 人到访':'已连接'
+    if(status.textContent!==arrival)status.textContent=arrival
     status.className='connected'
     const oldRev=rev
     rev=data.rev
@@ -122,7 +129,9 @@
    '<div class="letterBody">'+(ref?action('jump','回复 '+esc(ref.name)+'　'+esc(ref.text.slice(0,55)||'附件'),ref.id,'quoted'):'')+
    (p.text?'<p>'+body+'</p>':'')+mediaHTML+(p.expired?'<small>附件已到期</small>':'')+
    (p.track?action('play',icon(p.track.id==='ld:snow'?'phones':'video')+'<span>'+esc(p.track.title)+'</span> <time>'+fmt(p.track.seconds)+'</time>',p.id,'cueTrack'):'')+'</div>'+
-   '<div class="signoff">'+meta+'<i></i>'+action('reply','回复',p.id)+action('link','链接',p.id)+action(own?'remove':'report',own?'取回':'举报',p.id)+'</div>'
+   '<div class="signoff">'+meta+'<i></i>'+action('reply','回复',p.id)+
+    '<button type="button" data-do="more" aria-label="更多留言操作" aria-expanded="false" aria-controls="tools-'+p.id+'"><svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><circle cx="4" cy="10" r="1.35"/><circle cx="10" cy="10" r="1.35"/><circle cx="16" cy="10" r="1.35"/></svg></button></div>'+
+   '<div class="letterTools" id="tools-'+p.id+'" hidden>'+action('link','复制链接',p.id)+action(own?'remove':'report',own?'取回':'举报',p.id)+'</div>'
   return a
  }
  function bottom(){list.scrollTop=list.scrollHeight;el('#newLetters').hidden=true}
@@ -147,8 +156,9 @@
   const prev=cards.at(-1)?.dataset.letter
   for(const card of cards)if(!keep.has(card.dataset.letter))card.remove()
   if(!entries.length){
-   list.innerHTML='<div class="noMail"><span>✧</span><p>'+esc(section())+(view==='mine'?'还没有你的来信。':view==='images'?'还没有影像和歌。':'还没有留言。')+'</p><div>'+(view==='images'?'分享一张票根，或一小段你拍的现场。':'上一次听到一首舍不得切掉的歌，是在哪里？')+'</div>'+
-    (route.value||author?action('all','看看全部留言'):action('write','写第一封信'))+'</div>'
+   const empty=view==='images'?action('attach','分享照片或短片'):action('write','写第一封信')
+   list.innerHTML='<div class="noMail"><span aria-hidden="true">✧</span>'+
+    (route.value||author?'<p>'+esc(section())+(view==='images'?'还没有影像':'还没有来信')+'</p>'+action('all','全部留言'):empty)+'</div>'
   }else{
    if(items.length>limit)list.prepend(Object.assign(document.createElement('button'),{textContent:'读更早的留言',className:'older'}))
    const older=el('.older');if(older)older.dataset.do='older'
@@ -188,7 +198,7 @@
   else if(city()!==null)url.searchParams.set('city',city())
   else if(band())url.searchParams.set('band',band())
   if(!navigator.clipboard?.writeText){prompt('复制链接',String(url));return}
-  navigator.clipboard.writeText(String(url)).then(()=>show('链接已复制，可以发给朋友了。')).catch(()=>{prompt('复制链接',String(url))})
+  navigator.clipboard.writeText(String(url)).then(()=>show('链接已复制')).catch(()=>{prompt('复制链接',String(url))})
  }
  function go(v,clear=true){
   route.value=v
@@ -295,14 +305,15 @@
    (media?action('unfile',esc(media.file.name)+' · '+(media.file.size/1048576).toFixed(1)+' MB　×'):'')+
    (track?.id==='ld:snow'?action('youtube','换用 YouTube')+action('concert','选 Live'):'')+
    (track?action('untrack',esc(track.title)+' · '+fmt(track.seconds)+'　×')+
-    '<label><input type="checkbox" id="withStream" '+(join?'checked':'')+'>同步我的播放进度</label>':'')
+    '<label><input type="checkbox" id="withStream" '+(join?'checked':'')+'>同步播放进度</label>':'')
   el('#enclosures').hidden=!quote&&!media&&!track
+  el('#mediaNotice').hidden=!media
  }
  function shareVideo(){
   const s=cinema.snapshot()
   if(!s)return
   if(!chatOpen)open()
-  sentNonce='';track=s;join=true;enclosure();show('发表后，别人可以主动加入共看。')
+  sentNonce='';track=s;join=true;enclosure();show('')
  }
  function attachSong(){
   if(!tv.hidden&&!cinema.snapshot()){show('当前视频无法共享，请重新打开链接。',true);return}
@@ -311,7 +322,7 @@
    show('本地音频不上传。可以打开一条 YouTube 链接，或选择站内原创曲。',true);return
   }
   track=snapshot();join=true;enclosure()
-  show(audio.paused?'当前已暂停。发表后按底部播放键，带大家一起听。':'发表后，乐迷可以跟随这首原创曲的进度。')
+  show(audio.paused?'已暂停，发表后按播放键开始共听。':'')
  }
  async function attach(f){
   if(!f)return
@@ -328,7 +339,7 @@
     if(!clean)throw Error()
     f=new File([clean],f.name,{type:clean.type})
    }
-   sentNonce='';media={file:f};enclosure();show('发表后附件公开 30 天。请确认有权分享，避免透露隐私。')
+   sentNonce='';media={file:f};enclosure();show('')
   }catch{show('这张图片无法解码。',true)}
  }
  file.onchange=()=>{const f=file.files[0];file.value='';attach(f)}
@@ -366,15 +377,18 @@
     detach();host=result.post.id;progress=Date.now();lastSent=data.track
     broadcast={name:data.name,host:actor,post:host,track:data.track,time:result.post.time};renderStage()
    }
-   show(result.started?'正在领听，换曲或关闭播放器会结束同步。':data.start?'已分享这一秒。当前共听席忙，未开启同步。':'已发表 · 可在「我的」里取回')
+   show(result.started?'换曲或关闭播放器会结束同步。':data.start?'已分享。有人领听中，未开启同步。':'已发表')
    if(city()!==null&&city()!==data.city)route.value=''
    view='feed';author='';pendingScroll=result.post.id
    await poll(true)
   }catch(e){show(e.name==='TimeoutError'?'网络有点慢。可以重试，内容已保留。':e.message,true)}
-  finally{send.textContent='发表';busy=false;el('#mail').inert=false}
+  finally{
+   send.textContent='公开发表';busy=false;el('#mail').inert=false
+   if(!hint.classList.contains('problem'))show(hint.textContent)
+  }
  }
  el('#mail').onsubmit=submit
- el('#mail').addEventListener('input',e=>{sentNonce='';if(e.target.id==='withStream')join=e.target.checked})
+ el('#mail').addEventListener('input',e=>{sentNonce='';show('');if(e.target.id==='withStream')join=e.target.checked})
  text.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!smallDisplay()){e.preventDefault();el('#mail').requestSubmit()}}
  route.onchange=()=>go(route.value)
 
@@ -382,7 +396,18 @@
   const b=e.target.closest('button[data-do]')
   if(!b||busy)return
   const op=b.dataset.do,id=b.dataset.id,p=id&&byId(id)
+  const expanded=el('[data-do="more"][aria-expanded="true"]')
+  if(expanded){
+   expanded.setAttribute('aria-expanded','false')
+   expanded.closest('article').querySelector('.letterTools').hidden=true
+   if(b.closest('.letterTools'))expanded.focus({preventScroll:true})
+  }
   try{
+   if(op==='more'&&expanded!==b){
+    b.setAttribute('aria-expanded','true')
+    const tools=b.closest('article').querySelector('.letterTools')
+    tools.hidden=false;tools.scrollIntoView({block:'nearest'})
+   }
    if(op==='close')close()
    if(op==='retry')poll(true)
    if(op==='invite'||op==='link')shareUrl(id)
@@ -407,7 +432,7 @@
    }
    if(op==='unquote'){quote='';enclosure()}
    if(op==='unfile'){media=null;enclosure()}
-   if(op==='untrack'){track=null;join=false;enclosure()}
+   if(op==='untrack'){track=null;join=false;enclosure();show('')}
    if(op==='attach')file.click()
    if(op==='song')attachSong()
    if(op==='youtube'){track=null;join=false;enclosure();actions.video()}
@@ -441,7 +466,21 @@
  pane.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();$('#drop').hidden=true;if(!busy)attach(e.dataTransfer.files[0])})
  pane.addEventListener('keydown',e=>{
   e.stopPropagation()
-  if(e.key==='Escape'&&!e.isComposing){e.preventDefault();close()}
+  if(e.key==='Escape'&&!e.isComposing){
+   e.preventDefault()
+   const button=el('[data-do="more"][aria-expanded="true"]')
+   if(button){button.click();button.focus({preventScroll:true})}
+   else close()
+  }
+ })
+ window.visualViewport?.addEventListener('resize',()=>{
+  if(!chatOpen||!contains('keyboard'))return
+  requestAnimationFrame(()=>{
+   const form=el('#mail'),control=document.activeElement
+   if(!chatOpen||!form.contains(control))return
+   const target=form.offsetHeight<=pane.clientHeight?form:control
+   target.scrollIntoView({block:'nearest'})
+  })
  })
  window.addEventListener('pagehide',endHost)
  audio.addEventListener('playing',stopClips)

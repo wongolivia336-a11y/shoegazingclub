@@ -1,65 +1,84 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Long Distance · Design Studio</title>
-<link rel="icon" href="ld.svg"><link rel="stylesheet" href="club.css"><link rel="stylesheet" href="aqua.css"><link rel="stylesheet" href="specimen.css"></head>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f8fb">
+<title>Long Distance · Design Studio</title>
+<link rel="icon" href="orbital.svg">
+<link rel="stylesheet" href="club.css"><link rel="stylesheet" href="aqua.css"><link rel="stylesheet" href="specimen.css">
+</head>
 <body class="lab">
 <div class="paper">
-<div class="mast"><a href="./"><img src="ld.svg" alt="Long Distance"></a><span>SHOEGAZE LISTENING CLUB</span><a class="get" href="Long-Distance-UI.zip" download>下载 UI 素材包</a></div>
-<section class="intro"><div><p class="catalogue">Long Distance &nbsp; / &nbsp; Design Studio</p>
-<h1>Our little world.</h1><p class="subtitle">我们的地球村</p></div>
-<p class="introNote">夜里十一点，东京比上海早一小时。<br>一首歌放到同一秒，两个人就坐得很近。</p></section>
-<div id="live">
-<div class="switches">
-<div class="views" role="group" aria-label="试用界面">
-<button data-view="sky" aria-pressed="true">星尘球</button><button data-view="clusters" aria-pressed="false">星团</button><button data-view="galaxy" aria-pressed="false">唱片史</button><button data-view="horizon" aria-pressed="false">半球</button><button data-view="globe" aria-pressed="false">地球仪</button><button data-view="pearl" aria-pressed="false">随身听</button><button data-view="lounge" aria-pressed="false">聊天</button><button data-view="night" aria-pressed="false">深夜</button>
-</div><a id="open" href="./?view=sky" target="_blank" rel="noopener">独立打开</a></div>
-<div id="display"><iframe title="可操作的 Long Distance 视图" src="./?sample=1&amp;view=sky" allow="fullscreen"></iframe></div>
-<div class="caption"><span id="explain" aria-live="polite">点地球村遇见乐迷，点星团去翻唱片。独立打开后，在银河前后滚动。</span><span>LIVE PREVIEW</span></div>
+ <div class="mast">
+  <h1><a href="./" title="回到银河"><img src="orbital.svg" alt="">Long Distance</a><span>Studio</span></h1>
+  <div class="format" role="group" aria-label="预览尺寸">
+   <button data-size="wide" aria-pressed="true" title="桌面预览" aria-label="桌面预览"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v3M8 20h8"/></svg></button>
+   <button data-size="phone" aria-pressed="false" title="手机预览" aria-label="手机预览"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 19h2"/></svg></button>
+  </div>
+  <a id="open" href="./?view=sky" target="_blank" rel="noopener" aria-label="在新标签页打开银河">打开<svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+ </div>
+ <section id="live" aria-label="交互预览">
+  <div class="views" role="group" aria-label="切换视图">
+   <button data-view="sky" aria-pressed="true">银河</button>
+   <button data-view="earth" aria-pressed="false">地球村</button>
+   <button data-view="clusters" aria-pressed="false">星团</button>
+   <button data-view="galaxy" aria-pressed="false">编年史</button>
+   <button data-view="lounge" aria-pressed="false">共听室</button>
+   <button data-view="globe" aria-pressed="false">地球仪</button>
+   <button data-view="horizon" aria-pressed="false">半球</button>
+   <button data-view="pearl" aria-pressed="false">随身听</button>
+   <button data-view="night" aria-pressed="false">深夜</button>
+  </div>
+  <div id="display"><iframe title="Long Distance · 银河" src="./?sample=1&amp;view=sky" allow="fullscreen"></iframe></div>
+  <p id="explain" role="status" hidden>共听室的留言和附件会公开。</p>
+ </section>
+ <section class="plate">
+  <h2>Touch &amp; sound</h2>
+  <div class="partRow">
+   <div class="sample">
+    <div class="objects"><button id="press" class="glass">轻触</button><button id="quietKey" class="silver" aria-label="按键音" aria-pressed="true">静音</button></div>
+    <div class="line"><span>Aqua</span><output id="result"></output></div>
+   </div>
+   <div class="sample">
+    <div class="objects"><div class="lcd"><div class="level"><label for="steps">VOL</label><input aria-label="音量刻度样例" type="range" id="steps" min="0" max="32" step="1" value="23"><output for="steps" id="num">72</output></div></div></div>
+    <div class="line"><span>Pearl</span><span id="position">23 / 32</span></div>
+   </div>
+   <div class="sample">
+    <div class="objects"><div class="msg mine"><button id="quote" class="bubble" title="标记这一秒" aria-pressed="false">我听见雪花的声音。</button></div></div>
+    <div class="line"><span>Lounge</span><output id="moment">00:11</output></div>
+   </div>
+  </div>
+ </section>
+ <section class="plate">
+  <div class="heading"><h2>Daydream &amp; Midnight</h2><output id="hex"></output></div>
+  <div class="chips" id="chips"></div>
+  <div class="specimens">
+   <div class="largeType">Long Distance</div><span>Cormorant Garamond</span>
+   <div class="monoType">23:11 Tokyo &nbsp; / &nbsp; 22:11 Shanghai</div><span>DM Mono</span>
+  </div>
+ </section>
+ <section class="plate">
+  <div class="heading"><h2>Record sleeves</h2><a href="covers.webp" download>下载整版</a></div>
+  <div class="prints" id="prints"></div>
+  <p class="caption">本站原创意象图，非官方唱片封面。</p>
+  <dialog id="enlarge" aria-label="唱片封套"><button aria-label="合上唱片封套" id="shut"><i class="cover"></i></button></dialog>
+ </section>
+ <section class="plate">
+  <div class="heading"><h2>Noctiluca</h2><a href="shell.bin" download>下载点云</a></div>
+  <div class="twoplates">
+   <a href="lane.webp" download aria-label="下载星带"><img loading="lazy" src="lane.webp" alt="斜穿夜空的星带"></a>
+   <a href="veil.webp" download aria-label="下载星尘球"><img loading="lazy" src="veil.webp" alt="星尘球正面"></a>
+  </div>
+ </section>
+ <section class="plate">
+  <h2>Under the same sky</h2>
+  <div class="twoplates legacy">
+   <a href="impressions.webp" download aria-label="下载意象封套"><img loading="lazy" src="impressions.webp" alt="十六张原创意象封套"></a>
+   <a href="stardust.webp" download aria-label="下载初版星野"><img loading="lazy" src="stardust.webp" alt="初版星野"></a>
+  </div>
+ </section>
+ <div class="end"><a href="./">回到银河</a><span>Long Distance &nbsp; © &nbsp; Design Studio</span><a href="Long-Distance-UI.zip" download>经典素材（旧版）↓</a></div>
 </div>
-<section class="plate">
-<div class="heading"><h2>Touch &amp; sound</h2><span>轻一点，听得见。</span></div>
-<div class="partRow">
-<div class="sample">
-<span class="catalogue">Aqua</span>
-<div class="objects"><button id="press" class="glass">试一下</button><button id="quietKey" class="silver" aria-pressed="false">关闭轻响</button></div>
-<p id="result" role="status">按下，内阴影加深。松手，弧面重新接住光。</p>
-</div>
-<div class="sample">
-<span class="catalogue">Pearl</span>
-<div class="objects"><div class="lcd"><div class="level"><label for="steps">VOL</label><input type="range" id="steps" min="0" max="32" step="1" value="23"><output id="num">72</output></div></div></div>
-<p>滑过 32 个刻度，听听每格轻响。这里的滑杆只用来试手感。</p>
-</div>
-<div class="sample">
-<span class="catalogue">Lounge</span>
-<div class="objects"><div class="msg mine"><button id="quote" class="bubble">我听见雪花的声音。</button><small id="moment">0:11　/　点气泡试留一句</small></div></div>
-<p>发送公开留言、分享现场，或把这一秒的感受存为私人旁注。</p>
-</div>
-</div>
-</section>
-<section class="plate">
-<div class="heading"><h2>Daydream &amp; Midnight</h2><span>白天的亚克力，晚上的花房。</span></div>
-<div class="chips" id="chips"></div>
-<p class="hint" id="hex" role="status">点色块复制色值</p>
-<div class="specimens">
-<div class="largeType">Long Distance</div>
-<div><p class="catalogue">CORMORANT GARAMOND</p><p>弯曲的字尾留给刊名。曲名和城市用端正的衬线体。</p></div>
-<div class="monoType">23:11 &nbsp; Tokyo &nbsp; / &nbsp; 22:11 &nbsp; Shanghai</div>
-<div><p class="catalogue">DM MONO</p><p>时间、距离和设备刻度用等宽字。聊天气泡用系统黑体。</p></div>
-</div>
-</section>
-<section class="plate">
-<div class="heading"><h2>Record sleeves</h2><span>九张想象中的唱片。</span></div>
-<div class="prints" id="prints"></div>
-<div class="caption"><span id="coverName">点封面查看大图。图像为站内原创视觉，与乐队官方唱片封面无关。</span><a href="covers.webp" download>下载整版</a></div>
-<dialog id="enlarge"><button aria-label="合上唱片封套" id="shut"><i class="cover"></i></button></dialog>
-</section>
-<section class="plate">
-<div class="heading"><h2>Noctiluca</h2><span>同一片星尘的两种距离。</span></div>
-<div class="twoplates"><a href="lane.webp" download><img src="lane.webp" alt="斜穿夜空的星带"></a><a href="veil.webp" download><img src="veil.webp" alt="星尘球正面"></a></div>
-<div class="caption"><span>远景是独立曝光的星带。近处的薄壳由四层粒子组成，转动时，明暗随视角变化。</span><a href="shell.bin" download>下载点云</a></div>
-</section><section class="plate">
-<div class="heading"><h2>Under the same sky</h2><span>十六张意象封套，初版星野。</span></div>
-<a href="impressions.webp" download><img src="impressions.webp" style="width:33%;height:auto;vertical-align:top" alt="星图十六张封套"></a><a href="stardust.webp" download><img src="stardust.webp" style="width:66%;height:auto;vertical-align:top;margin-left:1%" alt="星野背景"></a>
-<div class="caption"><span>点图保存。星野、时间线与唱片各自移动，按下唱片进入乐队档案。</span></div>
-</section><div class="end"><a href="./">回到银河</a><span>Long Distance &nbsp; © &nbsp; Design Studio</span><a class="get" href="Long-Distance-UI.zip" download>下载 UI 素材包</a></div>
-</div><script src="feel.js"></script><script src="specimen.js"></script>
+<script src="feel.js"></script><script src="specimen.js"></script>
 </body></html>

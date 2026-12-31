@@ -68,25 +68,26 @@ function chooseCity(i,spin=false){closeBox();earth.focus(i,spin)}
 function intro(c){return '<div class="record">'+art(c.art)+'<div><h2>'+c.city+' · '+clock(c)+'</h2><p>'+c.song+' <br>'+c.band+'</p></div></div>'}
 function page(m,title,inner,cls=''){
  if(!$('#video').hidden)hideVideo()
- if(box.contains($('#toast')))document.body.append($('#toast'));mode=m;box.className=cls;box.innerHTML='<div class="bar"><i class="jewel"></i><span>'+title+'</span><button class="x" data-a="close" aria-label="关闭">×</button></div><div class="sheet">'+inner+'</div>'
+ if(box.contains($('#toast')))document.body.append($('#toast'));mode=m;box.dataset.panel=m;box.className=cls;box.innerHTML='<div class="bar"><i class="jewel"></i><span>'+title+'</span><button class="x" data-a="close" aria-label="关闭">×</button></div><div class="sheet">'+inner+'</div>'
  if(!modal.open)modal.showModal()
+ modal.setAttribute('aria-label',box.querySelector('.bar>span').textContent)
  box.querySelector('.sheet').scrollTop=0
 }
 function closeBox(){mode='';clearInterval(countTimer);if(modal.open)modal.close()}
 modal.addEventListener('cancel',()=>{mode='';clearInterval(countTimer)})
 modal.onclick=e=>{if(e.target===modal)closeBox()}
 function world(){
- page('world','World · 城市电台','<input type="search" id="search" placeholder="搜索城市、歌曲或乐队" aria-label="搜索"><div class="options">'+btn('scope','全球','tab active',0)+btn('scope','中国','tab',1)+'</div><div id="results"></div><p class="small">城市电台的曲目由编辑挑选。打开城市留言，读一读从这里寄出的信。</p>')
+ page('world','城市索引','<input type="search" id="search" placeholder="搜索城市、歌曲或乐队" aria-label="搜索"><div class="options">'+btn('scope','全球','tab active',0)+btn('scope','中国','tab',1)+'</div><div id="results"></div>')
  $('#search').oninput=results;results()
 }
 function results(){
  const q=$('#search').value.trim().toLowerCase(),local=$('[data-j="1"].tab').classList.contains('active')
- $('#results').innerHTML=fans.filter(c=>(!local||[1,7,11,14].includes(c.id))&&[c.name,c.city,c.cn,c.alias,c.band,c.song].join(' ').toLowerCase().includes(q)).map(c=>btn('city',art(c.art)+'<span><b>'+c.cn+' · '+c.city+'</b><small>'+c.song+' / '+c.band+'</small></span><time>'+clock(c)+'</time>','row',c.id)).join('')||'<p class="empty">没有找到对应的城市。换个词试试。</p>'
+ $('#results').innerHTML=fans.filter(c=>(!local||[1,7,11,14].includes(c.id))&&[c.name,c.city,c.cn,c.alias,c.band,c.song].join(' ').toLowerCase().includes(q)).map(c=>btn('city',art(c.art)+'<span><b>'+c.cn+' · '+c.city+'</b><small>'+c.song+' / '+c.band+'</small></span><time>'+clock(c)+'</time>','row',c.id)).join('')||'<p class="empty">未找到城市。</p>'
 }
 function listen(){window.LDClub?.open({city:sel})}
 
 function queueUI(choose=false){
- page(choose?'choose':'queue',choose?'挑一首一起听':'Music Library · 播放列表','<div class="choices">'+queue.map((s,i)=>btn(choose?'ready':'selectTrack',art(s.art)+'<span><b>'+esc(s.title)+'</b><small>'+esc(i?s.artist:'原创试听曲')+'</small></span>'+(i===current?icon('phones'):'')+(s.duration?'<time>'+fmt(s.duration)+'</time>':''),'row'+(current===i?' active':''),i)).join('')+'</div><div class="actions">'+btn(choose?'pickListen':'add',icon('folder')+'导入音乐')+(!choose?btn('pearl','转轮随身听','glass'):'')+'</div><p class="small">可多选或拖入音频。只在本页保留文件，刷新后可重新导入以找回旁注。</p>')
+ page(choose?'choose':'queue',choose?'挑一首一起听':'播放列表','<div class="choices">'+queue.map((s,i)=>btn(choose?'ready':'selectTrack',art(s.art)+'<span><b>'+esc(s.title)+'</b><small>'+esc(i?s.artist:'原创试听曲')+'</small></span>'+(i===current?icon('phones'):'')+(s.duration?'<time>'+fmt(s.duration)+'</time>':''),'row'+(current===i?' active':''),i)).join('')+'</div><div class="actions">'+btn(choose?'pickListen':'add',icon('folder')+'导入音乐')+(!choose?btn('pearl','转轮随身听','glass'):'')+'</div><p class="small">音频仅在本机播放。刷新后需重新导入。</p>')
 }
 function pick(which){pickFrom=which;$('#files').value='';$('#files').click()}
 $('#files').onchange=e=>importFiles([...e.target.files],pickFrom)
@@ -170,7 +171,7 @@ function editNote(n){
  if(!n&&!$('#video').hidden)n=videoNote('')
  draftNote=n||{id:uid(),key:song().key,title:song().title,artist:song().artist,art:song().art,time:now(),text:'',author:name}
  n=draftNote
- page('note','A note in the song','<h2>把一句话留在歌里</h2>'+titleBar(n)+'<textarea id="line" rows="4" maxlength="360" placeholder="这一秒，你听见了什么？" aria-label="歌曲旁注">'+esc(n.text)+'</textarea><div class="meta"><label><input id="withTime" type="checkbox" '+(n.time!==null?'checked':'disabled')+'> '+(n.time!==null?'附上 '+fmt(n.time):n.video?'视频链接':'整首歌')+'</label><span>'+esc(n.author)+' · 仅本机可见</span></div><p class="small">'+(n.video?'保存到这支视频的链接。回看时重新打开官方播放器。':'只保存这句话和曲目信息。重新导入原文件后，仍可跳回这一秒。')+'</p><div class="actions">'+btn('close','取消')+btn('saveNote','保存到歌曲','glass')+'</div>')
+ page('note','留在歌里',titleBar(n)+'<textarea id="line" rows="4" maxlength="360" placeholder="这一秒，你听见了什么？" aria-label="歌曲旁注">'+esc(n.text)+'</textarea><div class="meta"><label><input id="withTime" type="checkbox" '+(n.time!==null?'checked':'disabled')+'> '+(n.time!==null?'附上 '+fmt(n.time):n.video?'视频链接':'整首歌')+'</label><span>仅本机可见</span></div><div class="actions">'+btn('close','取消')+btn('saveNote','保存','glass')+'</div>')
  $('#line').focus()
 }
 function storeNote(){
@@ -180,12 +181,12 @@ function storeNote(){
  refreshMarks();archive();toast(saved?'已留在 '+(n.time===null?n.title:fmt(n.time)):'浏览器存储不可用，仅本页保留')
 }
 function archive(){
- page('archive','Archive · 歌里的话','<h2>留在歌里的话</h2><p class="desc">你的私人旁注　/　'+notes.length+' 条</p><div class="noteList">'+notes.map(n=>'<article class="memo"><div class="row">'+art(n.art)+'<span><b>'+esc(n.title)+'</b><small>'+esc(n.author)+' · '+esc(n.date)+'</small></span>'+btn('jump',icon('play')+(n.time===null?(n.video?'预览':'整首'):fmt(n.time)),'stamp',n.id)+'</div><p>'+esc(n.text)+'</p><div class="manage">'+btn('editNote','编辑','textbtn',n.id)+btn('remove','删除','textbtn',n.id)+'</div></article>').join('')+'</div>'+(!notes.length?'<p class="quote">“我听见雪花的声音。”</p><p class="small">听到想记住的地方，按「留在歌里」。</p>':'')+'<div class="actions">'+btn('note',icon('write')+'在 '+fmt(now())+' 留一句','glass')+'</div>')
+ page('archive','我的旁注','<div class="noteList">'+notes.map(n=>'<article class="memo"><div class="row">'+art(n.art)+'<span><b>'+esc(n.title)+'</b><small>'+esc(n.author)+' · '+esc(n.date)+'</small></span>'+btn('jump',icon('play')+(n.time===null?(n.video?'预览':'整首'):fmt(n.time)),'stamp',n.id)+'</div><p>'+esc(n.text)+'</p><div class="manage">'+btn('editNote','编辑','textbtn',n.id)+btn('remove','删除','textbtn',n.id)+'</div></article>').join('')+'</div>'+(!notes.length?'<p class="quote">“我听见雪花的声音。”</p>':'')+'<div class="actions">'+btn('note',icon('write')+'在 '+fmt(now())+' 留一句','glass')+'</div>')
 }
 function jump(n){
  if(n.video){const info=parseVideoLink(n.video);if(info){mountVideo({...info,name:n.title,artist:n.artist});return}}
  let idx=queue.findIndex(s=>s.key===n.key)
- if(idx<0){draftNote=n;page('restore','重新找到这首歌',titleBar(n)+'<p class="desc">这首歌存在你的设备上。请重新选择当时的原文件。</p><div class="actions">'+btn('archive','返回')+btn('restore','选择本机文件','glass')+'</div>');return}
+ if(idx<0){draftNote=n;page('restore','重新找到这首歌',titleBar(n)+'<p class="desc">请重新选择原音频。</p><div class="actions">'+btn('archive','返回')+btn('restore','选择本机文件','glass')+'</div>');return}
  closeBox();switchTo(idx,false);if(n.time!==null)audio.currentTime=n.time
  play();toast((n.time===null?'':fmt(n.time)+'　')+n.text)
 }
@@ -194,7 +195,7 @@ function showChat(yes){if(yes)window.LDClub?.open();else window.LDClub?.close()}
 
 
 function profile(){
- page('profile','Long Distance · 我们的地球村','<label for="nick">你在这里的名字</label><div class="nick"><input id="nick" maxlength="20" value="'+esc(name)+'">'+btn('saveName','保存','glass')+'</div><div class="choices">'+btn('lounge',icon('phones')+'<span>天涯共此时<small>公共留言、照片和共听</small></span>','row')+btn('archive',icon('write')+'我的歌曲旁注','row')+btn('quiet',icon('moon')+'纯听模式','row')+btn('touch',icon('touch')+'手感与声音','row')+btn('layout',icon('panels')+'还原窗口布局','row')+'<a class="studioLink" href="studio.html" target="_blank" rel="noopener">Studio　视觉与交互样板</a>'+'</div><p class="small">个人旁注、网名与导入的音频保存在本机。只有在共听室点击「发表」才会公开文字或所选附件。</p>')
+ page('profile','地球村','<label for="nick">网名</label><div class="nick"><input id="nick" maxlength="20" value="'+esc(name)+'">'+btn('saveName','保存','glass')+'</div><div class="choices">'+btn('lounge',icon('phones')+'<span>天涯共此时<small>共听室</small></span>','row')+btn('archive',icon('write')+'我的歌曲旁注','row')+btn('quiet',icon('moon')+'纯听模式','row')+btn('touch',icon('touch')+'手感与声音','row')+btn('layout',icon('panels')+'还原窗口布局','row')+'<a class="studioLink" href="studio.html" target="_blank" rel="noopener">Design Studio</a>'+'</div><p class="small">旁注和音乐仅留在本机。共听室发表的内容公开可见。</p>')
 }
 function night(set){
  document.body.classList.toggle('midnight',set)
@@ -216,7 +217,7 @@ const actions={
  close:closeBox,world,archive,night:()=>{const dark=!document.body.classList.contains('midnight');night(dark);if(!pairParams.has('sample'))save('orbitLights',dark)},profile,quiet,pearl,lounge:toggleChat,chatOnly:listen,
  home:()=>{resetLayout();earth.focus(0)},
  mini:()=>{mini=!mini;$('.radio').hidden=mini;$('#showRadio').hidden=!mini;$('#showRadio').textContent=here().city+' · '+here().name;earth.paint()},
- info:()=>page('info','城市电台 · 编辑选曲',intro(here())+'<p class="small">每座城市有一页留言簿。去看看大家都在听什么。</p><div class="actions">'+btn('listen','去城市留言','glass')+'</div>'),
+ info:()=>page('info','编辑选曲',intro(here())+'<div class="actions">'+btn('listen','去城市留言','glass')+'</div>'),
  scope:(j,b)=>{all('.tab').forEach(x=>x.classList.toggle('active',x===b));results()},
  city:j=>chooseCity(+j),spin:()=>chooseCity((sel+1+Math.floor(Math.random()*(fans.length-1)))%fans.length,true),
  prevCity:()=>chooseCity((sel+fans.length-1)%fans.length),nextCity:()=>chooseCity((sel+1)%fans.length),
